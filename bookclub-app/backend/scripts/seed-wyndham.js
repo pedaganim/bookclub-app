@@ -18,8 +18,10 @@ const User = require('../src/models/user');
 
 const DEFAULT_SLUG = 'wyndham';
 
-// Melbourne is on AEDT (UTC+11) for the whole window.
-const t = (date, time) => new Date(`${date}T${time}:00+11:00`).toISOString();
+// Melbourne local time: AEDT (UTC+11) until the first Sunday in April 2027
+// (4 Apr), then AEST (UTC+10).
+const t = (date, time) =>
+  new Date(`${date}T${time}:00${date >= '2027-04-04' ? '+10:00' : '+11:00'}`).toISOString();
 
 const HAP = {
   location: 'Wyndham Youth Services, 86 Derrimut Rd, Hoppers Crossing',
@@ -28,6 +30,42 @@ const HAP = {
   extra: 'Ages 12–17. Free day of the Holiday Action Program, 11am–3pm. Enrol via TryBooking (week 1 closes 4 Jan, week 2 closes 11 Jan).',
 };
 const ACTIVE = 'https://www.wyndham.vic.gov.au/activewyndhamcalendar';
+
+const NHANYA_CONFIRM = ' Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.';
+const NHANYA_PROGRAMS = [
+  {
+    time: '10:00',
+    // Two extra January sessions, then one a month from January.
+    dates: ['2027-01-13', '2027-01-27', '2027-01-20', '2027-02-17', '2027-03-17', '2027-04-21', '2027-05-19', '2027-06-16'],
+    event: {
+      title: 'Free Digital Skills Support (50+)',
+      location: 'Werribee (venue confirmed when you register)',
+      text: 'Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one.' + NHANYA_CONFIRM,
+      host: 'Nhanya Foundation', url: 'https://nhanya.org.au/digital-skills-50-plus/',
+    },
+  },
+  {
+    time: '09:30',
+    dates: ['2027-01-12', '2027-01-28', '2027-01-16', '2027-02-13', '2027-03-13', '2027-04-17', '2027-05-15', '2027-06-12'],
+    event: {
+      title: 'Walk & Connect Wyndham',
+      location: 'Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing',
+      text: 'A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405.' + NHANYA_CONFIRM,
+      host: 'Nhanya Foundation (funded by the Heart Foundation)', url: 'https://nhanya.org.au/walk-and-connect-wyndham/',
+    },
+  },
+  {
+    time: '10:00',
+    // Workshop window is 18 Jan – 28 May 2027.
+    dates: ['2027-01-18', '2027-01-29', '2027-01-22', '2027-02-19', '2027-03-19', '2027-04-23', '2027-05-21'],
+    event: {
+      title: 'Strong Minds, Strong Connections – Youth Workshop (15–25)',
+      location: 'Werribee (venue confirmed when you register)',
+      text: 'A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact.' + NHANYA_CONFIRM,
+      host: 'Nhanya Foundation (funded by Wyndham City Council)', url: 'https://nhanya.org.au/strong-minds-strong-connections/',
+    },
+  },
+];
 
 const EVENTS = [
   { title: 'Reclink Social Lawn Bowls', dateTime: t('2026-12-25', '10:30'), location: 'Werribee',
@@ -83,10 +121,81 @@ const EVENTS = [
   { title: 'Book Trivia Night (18+)', dateTime: t('2027-01-29', '18:30'), location: 'Point Cook Library, 21 Cheetham St, Point Cook',
     text: 'Book-themed team trivia, 6:30–8pm. Teams up to 6, or join a team on the night. Free, but each person must register.',
     host: 'Wyndham City Libraries', url: 'https://www.eventbrite.com.au/e/book-trivia-night-tickets-2003587959522' },
+
+  // ---- Added 22 Dec 2026 (second research pass) ----
+  { title: 'Come and Try Softball (ages 6–12)', dateTime: t('2027-01-06', '10:30'),
+    location: 'Presidents Park (Werribee Softball Association), Gate 3, McGrath Rd, Wyndham Vale',
+    text: 'Beginner-friendly softball clinic with Softball Victoria coaches, 10:30am–12pm. All equipment provided. Free; book on Humanitix (opens 30 Dec, 7am).',
+    host: 'Active Wyndham & Softball Victoria', url: 'https://www.wyndham.vic.gov.au/whats-on/summer-2027-active-wyndham-come-and-try-softball-6-12-years' },
+  { title: 'Rock, Rap and Rave for Kids', dateTime: t('2027-01-06', '11:00'), location: 'Point Cook Library, 1-21 Cheetham St, Point Cook',
+    text: 'Music and movement for ages 3–7 with their carers, 11–11:45am. Free; limited free tickets handed out from 10:30am.',
+    host: 'Wyndham City Libraries', url: 'https://www.wyndham.vic.gov.au/whats-on/rock-rap-and-rave-kids-point-cook-library-school-holiday-session' },
+  ...['2027-01-07', '2027-01-12', '2027-01-14', '2027-01-19'].map((d) => ({
+    title: 'Come and Try Lacrosse (ages 7–13)', dateTime: t(d, '10:00'), location: 'Dunnings Road Reserve, 29 Kingsley Ave, Point Cook',
+    text: 'Free come-and-try lacrosse with Wyndham Warriors Lacrosse Club. Sessions 10–11am and 3:30–4:30pm. Book on Humanitix (opens 7 days before, 7am). Bring water and trainers.',
+    host: 'Wyndham Warriors Lacrosse Club & Active Wyndham', url: 'https://www.wyndham.vic.gov.au/activewyndhamcalendar' })),
+  { title: 'Story Time', dateTime: t('2027-01-09', '10:30'), location: 'Werribee Library, Werribee',
+    text: 'Stories, songs and fun for all ages, 10:30–11:15am. No booking needed. Under-12s must be with an adult.',
+    host: 'Wyndham City Libraries', url: 'https://www.wyndham.vic.gov.au/services/libraries/kids/kids-holiday-activities' },
+  { title: 'Free Swim Day (ages 5–17)', dateTime: t('2027-01-14', '09:00'), location: 'AquaPulse, 80-82 Derrimut Rd, Hoppers Crossing',
+    text: 'Free half-day swim pass for ages 5–17: morning (9am–12pm) or afternoon (1–4pm). One Humanitix ticket per child; passes often run out.',
+    host: 'Active Wyndham', url: 'https://events.humanitix.com/summer-2027-active-wyndham-swim-pass-5-to-17-years-morning-or-afternoon-14-january' },
+  ...['2027-01-14', '2027-01-21'].map((d) => ({
+    title: 'Courtside – Free Basketball (ages 12–25)', dateTime: t(d, '16:00'), location: 'Point Cook Town Centre Basketball Court, Point Cook',
+    text: 'Free basketball and hangout for young people aged 12–25, 4–5pm. Drop in, no booking.',
+    host: 'Wyndham City Youth Services', url: 'https://www.wyndham.vic.gov.au/whats-on/courtside' })),
+  { title: 'Story Time', dateTime: t('2027-01-15', '10:30'), location: 'Hoppers Crossing Library, Hoppers Crossing',
+    text: 'Stories, songs and fun for all ages, 10:30–11:15am. No booking needed. Under-12s must be with an adult.',
+    host: 'Wyndham City Libraries', url: 'https://www.wyndham.vic.gov.au/services/libraries/kids/kids-holiday-activities' },
+  { title: 'Active Kinders Day (ages 3–5)', dateTime: t('2027-01-19', '09:45'), location: 'Eagle Stadium, 35 Ballan Rd, Werribee',
+    text: 'Free 30-minute taster sessions (athletics, multi-sport, basketball, gymnastics, mini tennis) at 10am, 10:45am and 11:30am, plus the library van. Book on Humanitix, up to 2 children per booking.',
+    host: 'Active Wyndham', url: 'https://events.humanitix.com/active-wyndham-summer-2027-active-kinders-day-3-to-5-years-19th-january' },
+  { title: 'Seniors Exercise Park Session', dateTime: t('2027-01-19', '10:00'), location: 'Seniors Exercise Park, 80 Lonsdale Cct, Hoppers Crossing (by the petanque field, Central Park)',
+    text: 'Free outdoor strength and balance session with volunteer buddies, 10–10:45am. Register on Humanitix or email Active Wyndham.',
+    host: 'Active Wyndham', url: 'https://events.humanitix.com/seniors-exercise-park-sessions-2027' },
+  { title: 'The Man Walk', dateTime: t('2026-12-26', '07:30'), location: 'Watton St, Werribee',
+    recurrencePattern: 'weekly', recurrenceEndDate: '2027-01-23',
+    text: "Free men's walk-and-talk group every Saturday, 7:30–8:30am, through Wyndham Park and along the Werribee River.",
+    host: 'The Man Walk (community group)', url: 'https://www.wyndham.vic.gov.au/whats-on/man-walk' },
+  { title: 'Walking Football (Reclink)', dateTime: t('2026-12-24', '11:00'), location: 'Eagle Stadium, 35 Ballan Rd, Werribee',
+    recurrencePattern: 'weekly', recurrenceEndDate: '2027-01-21',
+    text: 'Free low-impact football with no running or contact, Thursdays 11am–12pm. All ages and abilities. Book online via Reclink.',
+    host: 'Reclink', url: 'https://www.wyndham.vic.gov.au/whats-on/walking-football-0' },
+  { title: 'Walking Football 50+', dateTime: t('2026-12-24', '12:00'), location: 'Manor Lakes Community Learning Centre, 86 Manor Lakes Blvd, Manor Lakes',
+    recurrencePattern: 'weekly', recurrenceEndDate: '2027-01-21',
+    text: 'Free walking football for over 50s, Thursdays 12–1pm. Limited spots; contact the centre on 8734 8934.',
+    host: 'Manor Lakes Community Learning Centre', url: 'https://www.wyndham.vic.gov.au/whats-on/walking-football' },
+  { title: 'Community Table Tennis', dateTime: t('2026-12-29', '09:00'), location: 'Truganina Community Centre, 1 Everton Rd, Truganina',
+    recurrencePattern: 'weekly', recurrenceEndDate: '2027-01-26',
+    text: 'Free social table tennis for all ages and abilities, 9–11am. No registration, just pop in. (The listing shows Tuesdays but also mentions Thursdays; check with the centre on 8742 8420.)',
+    host: 'Truganina Community Centre', url: 'https://www.wyndham.vic.gov.au/whats-on/community-table-tennis' },
+  { title: 'Karen/Burmese Playgroup', dateTime: t('2026-12-24', '09:30'), location: 'Manor Lakes Community Learning Centre, 86 Manor Lakes Blvd, Manor Lakes',
+    recurrencePattern: 'weekly', recurrenceEndDate: '2026-12-31',
+    text: 'Free playgroup with play, singing and English practice for families of Karen/Karenni background with babies and toddlers, Thursdays 9:30–11:30am.',
+    host: 'VICSEG New Futures', url: 'https://www.wyndham.vic.gov.au/whats-on/karenburmese-playgroup' },
+
+  // ---- Nhanya Foundation free programs ----
+  // Dates are indicative (the programs' dates are still being finalised), so each
+  // listing asks people to register first and have Nhanya confirm their session.
+  ...NHANYA_PROGRAMS.flatMap((prog) => prog.dates.map((d) => ({ ...prog.event, dateTime: t(d, prog.time) }))),
 ];
 
 // Age tags for the browse filter. Activities without a clear age range are left untagged.
 const AGES = {
+  "Free Digital Skills Support (50+)": ["adults", "seniors"],
+  "Walk & Connect Wyndham": ["all-ages"],
+  "Strong Minds, Strong Connections – Youth Workshop (15–25)": ["teens", "adults"],
+  "Come and Try Softball (ages 6–12)": ["kids"],
+  "Rock, Rap and Rave for Kids": ["under-5", "kids"],
+  "Story Time": ["all-ages"],
+  "Courtside – Free Basketball (ages 12–25)": ["teens", "adults"],
+  "Active Kinders Day (ages 3–5)": ["under-5"],
+  "Seniors Exercise Park Session": ["seniors"],
+  "The Man Walk": ["adults"],
+  "Walking Football (Reclink)": ["all-ages"],
+  "Walking Football 50+": ["adults", "seniors"],
+  "Community Table Tennis": ["all-ages"],
+  "Karen/Burmese Playgroup": ["under-5"],
   "Reclink Social Lawn Bowls": [
     "all-ages"
   ],

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
 import { AgeGroup, BookClub, ClubEvent, RecurrencePattern } from '../types';
+import LinkifiedText from '../components/LinkifiedText';
 import { AGE_FILTERS, AGE_GROUPS, ageGroupLabel, matchesAgeFilter } from '../utils/ageGroups';
 import SEO from '../components/SEO';
 import {
@@ -661,7 +662,7 @@ const ClubEvents: React.FC = () => {
 
       {/* Page Header */}
       <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-6 md:py-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               {slug && (
@@ -741,7 +742,7 @@ const ClubEvents: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         {error && (
           <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
             <p className="text-sm font-semibold">{error}</p>
@@ -782,7 +783,7 @@ const ClubEvents: React.FC = () => {
           // Two-column layout: Activities List & Calendar Depiction
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* Left Column: Activities List */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8 xl:col-span-9 space-y-6">
               <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400 px-1 flex items-center gap-1.5">
                 Upcoming Activities ({visibleEvents.length})
               </h2>
@@ -812,7 +813,7 @@ const ClubEvents: React.FC = () => {
                   </button>
                 </div>
               )}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
                 {visibleEvents.map((evt) => {
                   const attendingCount = Object.values(evt.rsvps || {}).filter(r => r.status === 'going').length;
                   const volunteerCount = Object.values(evt.volunteers || {}).length;
@@ -853,7 +854,7 @@ const ClubEvents: React.FC = () => {
 
                         {evt.description ? (
                           <p className="text-sm text-gray-500 mt-2 line-clamp-3 leading-relaxed">
-                            {evt.description}
+                            <LinkifiedText text={evt.description} />
                           </p>
                         ) : (
                           <p className="text-sm text-gray-400 italic mt-2">
@@ -889,7 +890,7 @@ const ClubEvents: React.FC = () => {
             </div>
 
             {/* Right Column: Calendar Depiction */}
-            <div className="lg:col-span-4 space-y-6">
+            <div className="lg:col-span-4 xl:col-span-3 space-y-6">
               <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-sm text-left">
                 <div className="flex items-center justify-between mb-4 border-b border-gray-100 pb-3">
                   <h3 className="font-black text-gray-900 tracking-tight text-sm uppercase italic flex items-center gap-2">
@@ -1169,7 +1170,7 @@ const ClubEvents: React.FC = () => {
                         About the Gathering
                       </h4>
                       <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">
-                        {selectedEvent.description}
+                        <LinkifiedText text={selectedEvent.description} />
                       </p>
                     </div>
                   )}
