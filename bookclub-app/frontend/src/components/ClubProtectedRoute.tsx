@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import ProtectedRoute from './ProtectedRoute';
+import { FEATURED_ACTIVITIES_PATH } from '../config/neighbourhoods';
 
 interface ClubProtectedRouteProps {
   children: React.ReactNode;
@@ -21,8 +22,9 @@ const ClubProtectedRoute: React.FC<ClubProtectedRouteProps> = ({ children }) => 
     );
   }
 
+  // No neighbourhood access yet: show the public featured neighbourhood's activities.
   if (!canAccessClubs) {
-    return <Navigate to="/library" replace />;
+    return <Navigate to={FEATURED_ACTIVITIES_PATH} replace />;
   }
 
   return <ProtectedRoute>{children}</ProtectedRoute>;

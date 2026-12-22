@@ -117,8 +117,6 @@ function App() {
                 />
 
                 {/* Legacy & Backward Compatibility Redirects */}
-                <Route path="/library/books" element={<Navigate to="/library/books" replace />} /> {/* Handled by dynamice loop above, but explicit for clarity */}
-                <Route path="/my-books" element={<Navigate to="/my-library/books" replace />} />
                 <Route path="/libraries" element={<Navigate to="/library" replace />} />
                 <Route path="/libraries/*" element={<Navigate to="/library" replace />} />
 

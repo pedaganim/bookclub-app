@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useBrand } from '../contexts/BrandContext';
 import PublicBookCard from '../components/PublicBookCard';
 import SEO from '../components/SEO';
+import { FEATURED_ACTIVITIES_PATH } from '../config/neighbourhoods';
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
@@ -260,10 +261,10 @@ const Home: React.FC = () => {
             </div>
           </div>
           <Link
-            to={canAccessClubs ? "/neighbourhoods" : "/neighbourhoods/browse"}
+            to={canAccessClubs ? "/neighbourhoods" : FEATURED_ACTIVITIES_PATH}
             className="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
           >
-            {activeClub ? 'Change neighbourhood →' : 'Browse neighbourhoods →'}
+            {activeClub ? 'Change neighbourhood →' : canAccessClubs ? 'Browse neighbourhoods →' : 'Explore Wyndham activities →'}
           </Link>
         </div>
 
@@ -284,7 +285,7 @@ const Home: React.FC = () => {
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
-                  to={canAccessClubs ? "/activities" : "/neighbourhoods"}
+                  to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
                   className="px-6 py-3 rounded-xl bg-[#175244] hover:bg-[#114035] text-white font-bold text-sm shadow-md transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2"
                 >
                   Explore activities
@@ -339,7 +340,7 @@ const Home: React.FC = () => {
         {/* Quick Actions Grid (3 cards) */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
           <Link
-            to={canAccessClubs ? "/activities" : "/neighbourhoods"}
+            to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
             className="bg-white border border-[#dfe6dc] rounded-2xl p-5 hover:border-emerald-400 hover:shadow-md transition-all group"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
@@ -396,7 +397,7 @@ const Home: React.FC = () => {
               </h2>
             </div>
             <Link
-              to={canAccessClubs ? "/activities" : "/neighbourhoods"}
+              to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
               className="text-sm font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 transition-colors"
             >
               All activities →

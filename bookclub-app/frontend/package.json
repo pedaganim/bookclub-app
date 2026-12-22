@@ -37,7 +37,8 @@
     "lint:fix": "eslint src --ext .ts,.tsx,.js,.jsx --fix",
     "test:coverage": "npm test -- --watchAll=false --coverage",
     "test:coverage:open": "npm run test:coverage && open coverage/lcov-report/index.html",
-    "assets:generate": "node scripts/generate-icons.js"
+    "assets:generate": "node scripts/generate-icons.js",
+    "check:links": "node scripts/check-links.js"
   },
   "eslintConfig": {
     "extends": [
