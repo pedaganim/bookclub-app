@@ -316,4 +316,25 @@ describe('Event model', () => {
       }
     });
   });
+  describe('ageGroups', () => {
+    test('create keeps only known age groups and de-duplicates', async () => {
+      const evt = await Event.create(
+        { clubId: 'c-age', title: 'Swim', dateTime: '2027-01-07T09:00:00.000Z', ageGroups: ['kids', 'teens', 'kids', 'toddlers'] },
+        'u1',
+        'Alice'
+      );
+      expect(evt.ageGroups).toEqual(['kids', 'teens']);
+    });
+
+    test('create defaults to an empty list', async () => {
+      const evt = await Event.create({ clubId: 'c-age', title: 'Walk', dateTime: '2027-01-07T09:00:00.000Z' }, 'u1', 'Alice');
+      expect(evt.ageGroups).toEqual([]);
+    });
+
+    test('update can change age groups', async () => {
+      const evt = await Event.create({ clubId: 'c-age', title: 'Chess', dateTime: '2027-01-19T13:00:00.000Z' }, 'u1', 'Alice');
+      const updated = await Event.update(evt.eventId, { ageGroups: ['kids', 'bogus'] });
+      expect(updated.ageGroups).toEqual(['kids']);
+    });
+  });
 });

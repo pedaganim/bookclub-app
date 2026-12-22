@@ -40,8 +40,8 @@ describe('events.ical handler', () => {
     expect(JSON.parse(res.body).error.message).toBe('Event not found');
   });
 
-  it('returns 403 when the requester is not a member or the creator', async () => {
-    BookClub.getById.mockResolvedValue({ clubId: 'c1', name: 'Club', createdBy: 'creator' });
+  it('returns 403 when the requester is not a member of a private club', async () => {
+    BookClub.getById.mockResolvedValue({ clubId: 'c1', name: 'Club', createdBy: 'creator', isPrivate: true });
     Event.getById.mockResolvedValue({
       eventId: 'e1',
       clubId: 'c1',
@@ -52,6 +52,21 @@ describe('events.ical handler', () => {
 
     const res = await handler(baseRequest);
     expect(res.statusCode).toBe(403);
+  });
+
+  it('returns 200 for a non-member of a public club', async () => {
+    BookClub.getById.mockResolvedValue({ clubId: 'c1', slug: 'wyndham', name: 'Wyndham', createdBy: 'creator' });
+    Event.getById.mockResolvedValue({
+      eventId: 'e1',
+      clubId: 'c1',
+      title: 'Australia Day',
+      dateTime: '2027-01-26T00:00:00.000Z',
+    });
+    BookClub.isClubMember.mockResolvedValue(false);
+
+    const res = await handler(baseRequest);
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toContain('SUMMARY:Australia Day');
   });
 
   it('returns 200 with text/calendar body for a member', async () => {

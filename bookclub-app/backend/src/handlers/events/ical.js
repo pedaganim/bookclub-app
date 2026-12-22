@@ -38,10 +38,10 @@ const handler = async (event) => {
     return errorResponse(404, 'NOT_FOUND', 'Event not found');
   }
 
-  // Only members or the creator may download the calendar invite
+  // Public neighbourhoods: anyone signed in. Private: members or the creator only.
   const isMember = await BookClub.isClubMember(clubId, userId);
   const isCreator = club.createdBy === userId;
-  if (!isMember && !isCreator) {
+  if (club.isPrivate && !isMember && !isCreator) {
     return errorResponse(
       403,
       'FORBIDDEN',

@@ -219,14 +219,8 @@ function App() {
                     </ClubProtectedRoute>
                   }
                 />
-                <Route
-                  path="/neighbourhoods/:slug/activities"
-                  element={
-                    <ClubProtectedRoute>
-                      <ClubEvents />
-                    </ClubProtectedRoute>
-                  }
-                />
+                {/* Public: anyone (even logged out) can browse a public neighbourhood's activities */}
+                <Route path="/neighbourhoods/:slug/activities" element={<ClubEvents />} />
 
                 {/* Backward Compatibility Redirects for Clubs & Events */}
                 <Route path="/events" element={<Navigate to="/activities" replace />} />
