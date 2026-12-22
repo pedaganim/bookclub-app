@@ -337,4 +337,17 @@ describe('Event model', () => {
       expect(updated.ageGroups).toEqual(['kids']);
     });
   });
+
+  describe('organiser name', () => {
+    test("an explicit empty name stays empty (no 'Organized by')", async () => {
+      const evt = await Event.create({ clubId: 'c-org', title: 'Library Storytime', dateTime: '2027-01-08T10:00:00.000Z' }, 'u1', '');
+      expect(evt.creatorName).toBe('');
+      expect(evt.organizers.u1.name).toBe('');
+    });
+
+    test('a missing name still falls back to Anonymous', async () => {
+      const evt = await Event.create({ clubId: 'c-org', title: 'Park Walk', dateTime: '2027-01-08T10:00:00.000Z' }, 'u1');
+      expect(evt.creatorName).toBe('Anonymous');
+    });
+  });
 });

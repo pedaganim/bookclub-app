@@ -1101,10 +1101,12 @@ const ClubEvents: React.FC = () => {
                             {selectedEvent.location}
                           </span>
                         )}
-                        <span className="flex items-center gap-1">
-                          <UserIcon className="h-4 w-4 text-indigo-500" />
-                          Organized by {selectedEvent.creatorName}
-                        </span>
+                        {selectedEvent.creatorName && (
+                          <span className="flex items-center gap-1">
+                            <UserIcon className="h-4 w-4 text-indigo-500" />
+                            Organized by {selectedEvent.creatorName}
+                          </span>
+                        )}
                       </div>
                     </div>
                     
@@ -1297,7 +1299,8 @@ const ClubEvents: React.FC = () => {
                   
                   {/* List of current organizers */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Creator */}
+                    {/* Creator (hidden when the listing has no organiser name) */}
+                    {selectedEvent.creatorName && (
                     <div className="p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="h-7 w-7 rounded-full bg-indigo-650 flex items-center justify-center text-xs font-bold text-white uppercase">
@@ -1309,6 +1312,7 @@ const ClubEvents: React.FC = () => {
                         </div>
                       </div>
                     </div>
+                    )}
 
                     {/* Nominated Organizers */}
                     {Object.entries(selectedEvent.organizers || {}).map(([uid, orgInfo]) => {

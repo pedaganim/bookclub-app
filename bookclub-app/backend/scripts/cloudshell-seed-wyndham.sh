@@ -771,7 +771,7 @@ do {
 const seen = new Set(existing.map((e) => `${e.title}|${e.dateTime}`));
 
 const item = (e, dateTime, extra) => {
-  const now = new Date().toISOString(); const name = owner.name || 'Anonymous';
+  const now = new Date().toISOString(); const name = ''; // no 'Organized by': these are run by others
   return { eventId: randomUUID(), clubId: club.clubId, title: e.title, description: e.description, dateTime,
     location: e.location, ageGroups: e.ageGroups || [], createdBy: owner.userId, creatorName: name,
     organizers: { [owner.userId]: { name, nominatedAt: now } }, volunteerTasks: [], volunteers: {}, rsvps: {}, discussions: [],
@@ -779,11 +779,20 @@ const item = (e, dateTime, extra) => {
     createdAt: now, updatedAt: now, ...extra };
 };
 
-let added = 0; let tagged = 0;
+let added = 0; let tagged = 0; let cleared = 0;
 for (const e of events) {
   const dates = e.recurrencePattern === 'weekly' ? weeklyDates(e.dateTime, e.recurrenceEndDate) : [e.dateTime];
   if (seen.has(`${e.title}|${dates[0]}`)) {
-    // Already added earlier: fill in age tags on any occurrence that doesn't have them yet.
+    // Already added earlier: remove the "Organized by" name, since these are run by other organisations.
+    const named = existing.filter((x) => x.title === e.title && x.creatorName);
+    if (named.length) console.log(`  ${apply ? 'clear organiser' : 'would clear organiser'}: ${e.title} (${named.length})`);
+    if (apply) for (const x of named) {
+      await db.send(new UpdateCommand({ TableName: T('bookclub-events'), Key: { clubId: x.clubId, eventId: x.eventId },
+        UpdateExpression: 'SET creatorName = :e, organizers = :o, updatedAt = :u',
+        ExpressionAttributeValues: { ':e': '', ':o': { [x.createdBy]: { name: '', nominatedAt: x.createdAt } }, ':u': new Date().toISOString() } }));
+    }
+    cleared += named.length;
+    // Fill in age tags on any occurrence that doesn't have them yet.
     const untagged = existing.filter((x) => x.title === e.title && !(x.ageGroups && x.ageGroups.length));
     if (!e.ageGroups?.length || !untagged.length) { console.log(`  skip (exists): ${e.title}`); continue; }
     console.log(`  ${apply ? 'tag' : 'would tag'}: ${e.title} -> ${e.ageGroups.join(', ')} (${untagged.length})`);
@@ -803,6 +812,6 @@ for (const e of events) {
   if (apply) for (const it of items) await db.send(new PutCommand({ TableName: T('bookclub-events'), Item: it }));
   added += items.length;
 }
-console.log(`${apply ? 'Added' : 'Would add'} ${added} activity entries, ${apply ? 'tagged' : 'would tag'} ${tagged} existing.${apply ? '' : ' Re-run with --apply to write.'}`);
+console.log(`${apply ? 'Added' : 'Would add'} ${added} activity entries, ${apply ? 'tagged' : 'would tag'} ${tagged} existing, ${apply ? 'cleared' : 'would clear'} organiser on ${cleared}.${apply ? '' : ' Re-run with --apply to write.'}`);
 JS
 node seed.mjs "$@"
