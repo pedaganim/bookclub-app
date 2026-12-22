@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds the free Wyndham activities (25 Dec 2026 – 29 Jan 2027) to an existing
+# Adds the free Wyndham activities (24 Dec 2026 – June 2027, incl. Nhanya programs) to an existing
 # TownWink neighbourhood. Run in AWS CloudShell in ap-south-1 (Mumbai).
 #
 #   bash cloudshell-seed-wyndham.sh you@example.com            # dry run
@@ -239,6 +239,477 @@ cat > events.json <<'JSON'
   "dateTime": "2027-01-29T07:30:00.000Z",
   "location": "Point Cook Library, 21 Cheetham St, Point Cook",
   "ageGroups": [
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Come and Try Softball (ages 6–12)",
+  "description": "FREE. Beginner-friendly softball clinic with Softball Victoria coaches, 10:30am–12pm. All equipment provided. Free; book on Humanitix (opens 30 Dec, 7am).\n\nRun by Active Wyndham & Softball Victoria, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/summer-2027-active-wyndham-come-and-try-softball-6-12-years",
+  "dateTime": "2027-01-05T23:30:00.000Z",
+  "location": "Presidents Park (Werribee Softball Association), Gate 3, McGrath Rd, Wyndham Vale",
+  "ageGroups": [
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Rock, Rap and Rave for Kids",
+  "description": "FREE. Music and movement for ages 3–7 with their carers, 11–11:45am. Free; limited free tickets handed out from 10:30am.\n\nRun by Wyndham City Libraries, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/rock-rap-and-rave-kids-point-cook-library-school-holiday-session",
+  "dateTime": "2027-01-06T00:00:00.000Z",
+  "location": "Point Cook Library, 1-21 Cheetham St, Point Cook",
+  "ageGroups": [
+   "under-5",
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Come and Try Lacrosse (ages 7–13)",
+  "description": "FREE. Free come-and-try lacrosse with Wyndham Warriors Lacrosse Club. Sessions 10–11am and 3:30–4:30pm. Book on Humanitix (opens 7 days before, 7am). Bring water and trainers.\n\nRun by Wyndham Warriors Lacrosse Club & Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/activewyndhamcalendar",
+  "dateTime": "2027-01-06T23:00:00.000Z",
+  "location": "Dunnings Road Reserve, 29 Kingsley Ave, Point Cook",
+  "ageGroups": [
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Come and Try Lacrosse (ages 7–13)",
+  "description": "FREE. Free come-and-try lacrosse with Wyndham Warriors Lacrosse Club. Sessions 10–11am and 3:30–4:30pm. Book on Humanitix (opens 7 days before, 7am). Bring water and trainers.\n\nRun by Wyndham Warriors Lacrosse Club & Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/activewyndhamcalendar",
+  "dateTime": "2027-01-11T23:00:00.000Z",
+  "location": "Dunnings Road Reserve, 29 Kingsley Ave, Point Cook",
+  "ageGroups": [
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Come and Try Lacrosse (ages 7–13)",
+  "description": "FREE. Free come-and-try lacrosse with Wyndham Warriors Lacrosse Club. Sessions 10–11am and 3:30–4:30pm. Book on Humanitix (opens 7 days before, 7am). Bring water and trainers.\n\nRun by Wyndham Warriors Lacrosse Club & Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/activewyndhamcalendar",
+  "dateTime": "2027-01-13T23:00:00.000Z",
+  "location": "Dunnings Road Reserve, 29 Kingsley Ave, Point Cook",
+  "ageGroups": [
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Come and Try Lacrosse (ages 7–13)",
+  "description": "FREE. Free come-and-try lacrosse with Wyndham Warriors Lacrosse Club. Sessions 10–11am and 3:30–4:30pm. Book on Humanitix (opens 7 days before, 7am). Bring water and trainers.\n\nRun by Wyndham Warriors Lacrosse Club & Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/activewyndhamcalendar",
+  "dateTime": "2027-01-18T23:00:00.000Z",
+  "location": "Dunnings Road Reserve, 29 Kingsley Ave, Point Cook",
+  "ageGroups": [
+   "kids"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Story Time",
+  "description": "FREE. Stories, songs and fun for all ages, 10:30–11:15am. No booking needed. Under-12s must be with an adult.\n\nRun by Wyndham City Libraries, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/services/libraries/kids/kids-holiday-activities",
+  "dateTime": "2027-01-08T23:30:00.000Z",
+  "location": "Werribee Library, Werribee",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Swim Day (ages 5–17)",
+  "description": "FREE. Free half-day swim pass for ages 5–17: morning (9am–12pm) or afternoon (1–4pm). One Humanitix ticket per child; passes often run out.\n\nRun by Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://events.humanitix.com/summer-2027-active-wyndham-swim-pass-5-to-17-years-morning-or-afternoon-14-january",
+  "dateTime": "2027-01-13T22:00:00.000Z",
+  "location": "AquaPulse, 80-82 Derrimut Rd, Hoppers Crossing",
+  "ageGroups": [
+   "kids",
+   "teens"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Courtside – Free Basketball (ages 12–25)",
+  "description": "FREE. Free basketball and hangout for young people aged 12–25, 4–5pm. Drop in, no booking.\n\nRun by Wyndham City Youth Services, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/courtside",
+  "dateTime": "2027-01-14T05:00:00.000Z",
+  "location": "Point Cook Town Centre Basketball Court, Point Cook",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Courtside – Free Basketball (ages 12–25)",
+  "description": "FREE. Free basketball and hangout for young people aged 12–25, 4–5pm. Drop in, no booking.\n\nRun by Wyndham City Youth Services, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/courtside",
+  "dateTime": "2027-01-21T05:00:00.000Z",
+  "location": "Point Cook Town Centre Basketball Court, Point Cook",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Story Time",
+  "description": "FREE. Stories, songs and fun for all ages, 10:30–11:15am. No booking needed. Under-12s must be with an adult.\n\nRun by Wyndham City Libraries, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/services/libraries/kids/kids-holiday-activities",
+  "dateTime": "2027-01-14T23:30:00.000Z",
+  "location": "Hoppers Crossing Library, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Active Kinders Day (ages 3–5)",
+  "description": "FREE. Free 30-minute taster sessions (athletics, multi-sport, basketball, gymnastics, mini tennis) at 10am, 10:45am and 11:30am, plus the library van. Book on Humanitix, up to 2 children per booking.\n\nRun by Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://events.humanitix.com/active-wyndham-summer-2027-active-kinders-day-3-to-5-years-19th-january",
+  "dateTime": "2027-01-18T22:45:00.000Z",
+  "location": "Eagle Stadium, 35 Ballan Rd, Werribee",
+  "ageGroups": [
+   "under-5"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Seniors Exercise Park Session",
+  "description": "FREE. Free outdoor strength and balance session with volunteer buddies, 10–10:45am. Register on Humanitix or email Active Wyndham.\n\nRun by Active Wyndham, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://events.humanitix.com/seniors-exercise-park-sessions-2027",
+  "dateTime": "2027-01-18T23:00:00.000Z",
+  "location": "Seniors Exercise Park, 80 Lonsdale Cct, Hoppers Crossing (by the petanque field, Central Park)",
+  "ageGroups": [
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "The Man Walk",
+  "description": "FREE. Free men's walk-and-talk group every Saturday, 7:30–8:30am, through Wyndham Park and along the Werribee River.\n\nRun by The Man Walk (community group), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/man-walk",
+  "dateTime": "2026-12-25T20:30:00.000Z",
+  "location": "Watton St, Werribee",
+  "ageGroups": [
+   "adults"
+  ],
+  "recurrencePattern": "weekly",
+  "recurrenceEndDate": "2027-01-23"
+ },
+ {
+  "title": "Walking Football (Reclink)",
+  "description": "FREE. Free low-impact football with no running or contact, Thursdays 11am–12pm. All ages and abilities. Book online via Reclink.\n\nRun by Reclink, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/walking-football-0",
+  "dateTime": "2026-12-24T00:00:00.000Z",
+  "location": "Eagle Stadium, 35 Ballan Rd, Werribee",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "weekly",
+  "recurrenceEndDate": "2027-01-21"
+ },
+ {
+  "title": "Walking Football 50+",
+  "description": "FREE. Free walking football for over 50s, Thursdays 12–1pm. Limited spots; contact the centre on 8734 8934.\n\nRun by Manor Lakes Community Learning Centre, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/walking-football",
+  "dateTime": "2026-12-24T01:00:00.000Z",
+  "location": "Manor Lakes Community Learning Centre, 86 Manor Lakes Blvd, Manor Lakes",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "weekly",
+  "recurrenceEndDate": "2027-01-21"
+ },
+ {
+  "title": "Community Table Tennis",
+  "description": "FREE. Free social table tennis for all ages and abilities, 9–11am. No registration, just pop in. (The listing shows Tuesdays but also mentions Thursdays; check with the centre on 8742 8420.)\n\nRun by Truganina Community Centre, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/community-table-tennis",
+  "dateTime": "2026-12-28T22:00:00.000Z",
+  "location": "Truganina Community Centre, 1 Everton Rd, Truganina",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "weekly",
+  "recurrenceEndDate": "2027-01-26"
+ },
+ {
+  "title": "Karen/Burmese Playgroup",
+  "description": "FREE. Free playgroup with play, singing and English practice for families of Karen/Karenni background with babies and toddlers, Thursdays 9:30–11:30am.\n\nRun by VICSEG New Futures, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://www.wyndham.vic.gov.au/whats-on/karenburmese-playgroup",
+  "dateTime": "2026-12-23T22:30:00.000Z",
+  "location": "Manor Lakes Community Learning Centre, 86 Manor Lakes Blvd, Manor Lakes",
+  "ageGroups": [
+   "under-5"
+  ],
+  "recurrencePattern": "weekly",
+  "recurrenceEndDate": "2026-12-31"
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-01-12T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-01-26T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-01-19T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-02-16T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-03-16T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-04-21T00:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-05-19T00:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Free Digital Skills Support (50+)",
+  "description": "FREE. Free one-hour sessions, one-to-one or in a small group, for people aged 50+. Get confident with phones, tablets, email, video calls and the internet, and learn to stay safe from scams. No experience needed; bring your own device or ask to borrow one. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation, not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/digital-skills-50-plus/",
+  "dateTime": "2027-06-16T00:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "adults",
+   "seniors"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-01-11T22:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-01-27T22:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-01-15T22:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-02-12T22:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-03-12T22:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-04-16T23:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-05-14T23:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Walk & Connect Wyndham",
+  "description": "FREE. A free, relaxed walking group for everyone: up to 30 minutes at a gentle pace, walk or roll, dogs on a lead welcome, with time to chat afterwards. Open to all ages and abilities; no NDIS plan or referral needed. People who need personal assistance should come with their carer or support worker. Register through Heart Foundation Walking: https://www.heartfoundationwalking.org.au/s/163143/191405. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by the Heart Foundation), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/walk-and-connect-wyndham/",
+  "dateTime": "2027-06-11T23:30:00.000Z",
+  "location": "Nhanya Foundation, 4 Pentlowe St, Hoppers Crossing",
+  "ageGroups": [
+   "all-ages"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-01-17T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-01-28T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-01-21T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-02-18T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-03-18T23:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-04-23T00:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
+   "adults"
+  ],
+  "recurrencePattern": "none",
+  "recurrenceEndDate": null
+ },
+ {
+  "title": "Strong Minds, Strong Connections – Youth Workshop (15–25)",
+  "description": "FREE. A free 3.5-hour workshop for young people aged 15–25 in Wyndham: managing stress, communicating with confidence, solving everyday problems, respectful relationships and where to find support. A skills workshop, not counselling. About 20 places. Under-18s need a parent or guardian contact. Register first and Nhanya will confirm your session details. Questions: 03 8595 9012 or hello@nhanya.org.au.\n\nRun by Nhanya Foundation (funded by Wyndham City Council), not TownWink. Please check the organiser's page for the latest details and bookings before you go: https://nhanya.org.au/strong-minds-strong-connections/",
+  "dateTime": "2027-05-21T00:00:00.000Z",
+  "location": "Werribee (venue confirmed when you register)",
+  "ageGroups": [
+   "teens",
    "adults"
   ],
   "recurrencePattern": "none",
