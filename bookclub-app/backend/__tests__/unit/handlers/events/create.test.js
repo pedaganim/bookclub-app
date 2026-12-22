@@ -258,4 +258,33 @@ describe('events.create handler', () => {
       recurrenceEndDate: '2026-10-01',
     }, 'user-1', 'Alice');
   });
+
+  it('passes ageGroups through to the model', async () => {
+    BookClub.isClubMember.mockResolvedValue(true);
+    BookClub.getById.mockResolvedValue({ clubId: 'club-1', createdBy: 'user-1' });
+    Event.createSeries.mockResolvedValue([{ eventId: 'e1' }]);
+
+    const res = await handler({
+      pathParameters: { clubId: 'club-1' },
+      userId: 'user-1',
+      currentUser: { userId: 'user-1', name: 'Alice' },
+      body: JSON.stringify({ title: 'Swim', dateTime: '2027-01-07T09:00:00.000Z', ageGroups: ['kids', 'teens'] }),
+    });
+    expect(res.statusCode).toBe(200);
+    expect(Event.createSeries.mock.calls[0][0].ageGroups).toEqual(['kids', 'teens']);
+  });
+
+  it('returns 400 for an unknown age group', async () => {
+    BookClub.isClubMember.mockResolvedValue(true);
+    BookClub.getById.mockResolvedValue({ clubId: 'club-1', createdBy: 'user-1' });
+
+    const res = await handler({
+      pathParameters: { clubId: 'club-1' },
+      userId: 'user-1',
+      currentUser: { userId: 'user-1', name: 'Alice' },
+      body: JSON.stringify({ title: 'Swim', dateTime: '2027-01-07T09:00:00.000Z', ageGroups: ['toddlers'] }),
+    });
+    expect(res.statusCode).toBe(400);
+    expect(Event.createSeries).not.toHaveBeenCalled();
+  });
 });

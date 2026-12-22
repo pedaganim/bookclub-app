@@ -57,6 +57,7 @@ describe('ClubEvents Page Component', () => {
     slug: 'club-fiction-001',
     createdBy: 'u-admin',
     userRole: 'member',
+    isMember: true,
   };
   const dummyClubsList = {
     items: [
@@ -137,6 +138,98 @@ describe('ClubEvents Page Component', () => {
 
     // Verify discussions chat is rendered
     expect(screen.getByText('Hyped for Dune!')).toBeInTheDocument();
+  });
+
+  it('shows a guest banner and hides Host an Activity for non-members of a public neighbourhood', async () => {
+    (apiService.getClub as jest.Mock).mockResolvedValue({ ...dummyClub, name: 'Wyndham', isMember: false, userRole: null });
+    render(
+      <TestWrapper>
+        <ClubEvents />
+      </TestWrapper>
+    );
+
+    expect(await screen.findByText('Wyndham Activities')).toBeInTheDocument();
+    expect(await screen.findByText(/viewing Wyndham as a guest/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /join this neighbourhood/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /host an activity/i })).not.toBeInTheDocument();
+  });
+
+  it('lets a logged-out visitor browse a public neighbourhood using the public slug lookup', async () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, user: null, loading: false });
+    mockParams = { slug: 'wyndham' };
+    (apiService.resolveClubSlug as jest.Mock).mockResolvedValue({ clubId: 'club-w', name: 'Wyndham', slug: 'wyndham', isPrivate: false });
+    (apiService.listEvents as jest.Mock).mockResolvedValue([
+      { ...dummyEvent, clubId: 'club-w', title: 'Australia Day', rsvps: {}, volunteers: {}, discussions: [], ageGroups: ['all-ages'] },
+    ]);
+    render(
+      <TestWrapper>
+        <ClubEvents />
+      </TestWrapper>
+    );
+
+    expect(await screen.findByText('Wyndham Activities')).toBeInTheDocument();
+    expect(await screen.findByText('Australia Day')).toBeInTheDocument();
+    expect(apiService.getClub).not.toHaveBeenCalled();
+    expect(apiService.listEvents).toHaveBeenCalledWith('club-w');
+    expect(screen.getByRole('button', { name: /sign in and join/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /host an activity/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('Australia Day'));
+    expect(await screen.findByText(/please sign in to rsvp/i)).toBeInTheDocument();
+    expect(screen.getByText(/chat board is for neighbourhood members/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Going' })).not.toBeInTheDocument();
+  });
+
+  it('filters activities by age group, treating "All ages" as matching every filter', async () => {
+    (apiService.listEvents as jest.Mock).mockResolvedValue([
+      { ...dummyEvent, eventId: 'e-kids', title: 'Lego Session', ageGroups: ['kids'] },
+      { ...dummyEvent, eventId: 'e-adult', title: 'Book Trivia', ageGroups: ['adults'] },
+      { ...dummyEvent, eventId: 'e-all', title: 'Australia Day', ageGroups: ['all-ages'] },
+    ]);
+    render(
+      <TestWrapper>
+        <ClubEvents />
+      </TestWrapper>
+    );
+
+    expect(await screen.findByText('Lego Session')).toBeInTheDocument();
+    expect(screen.getByText('Upcoming Activities (3)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Kids 5–12' }));
+    expect(screen.getByText('Upcoming Activities (2)')).toBeInTheDocument();
+    expect(screen.getByText('Lego Session')).toBeInTheDocument();
+    expect(screen.getByText('Australia Day')).toBeInTheDocument();
+    expect(screen.queryByText('Book Trivia')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Seniors 60+' }));
+    expect(screen.getByText('Upcoming Activities (1)')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Any age' }));
+    expect(screen.getByText('Upcoming Activities (3)')).toBeInTheDocument();
+  });
+
+  it('sends selected age groups when hosting an activity', async () => {
+    (apiService.createEvent as jest.Mock).mockResolvedValue({
+      events: [{ ...dummyEvent, eventId: 'e-new', title: 'Swim Day', ageGroups: ['kids', 'teens'] }],
+      count: 1,
+      parentEventId: 'e-new',
+    });
+    render(
+      <TestWrapper>
+        <ClubEvents />
+      </TestWrapper>
+    );
+
+    fireEvent.click((await screen.findAllByRole('button', { name: /host an activity/i }))[0]);
+    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: 'Swim Day' } });
+    fireEvent.change(document.getElementById('event-datetime')!, { target: { value: '2027-01-07T09:00' } });
+    const picker = screen.getByRole('group', { name: 'Suitable for' });
+    fireEvent.click(within(picker).getByRole('button', { name: 'Kids 5–12' }));
+    fireEvent.click(within(picker).getByRole('button', { name: 'Teens 13–17' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Schedule Gathering' }));
+
+    await waitFor(() => expect(apiService.createEvent).toHaveBeenCalled());
+    expect((apiService.createEvent as jest.Mock).mock.calls[0][1].ageGroups).toEqual(['kids', 'teens']);
   });
 
   it('renders dropdown and navigates to the selected club when changed', async () => {

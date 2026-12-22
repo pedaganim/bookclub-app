@@ -3,6 +3,7 @@ const response = require('../../lib/response');
 const Event = require('../../models/event');
 const BookClub = require('../../models/bookclub');
 const { withUser } = require('../../lib/middleware');
+const { AGE_GROUPS } = require('../../lib/age-groups');
 
 const RECURRENCE_PATTERNS = ['none', 'daily', 'weekly', 'biweekly', 'monthly'];
 
@@ -12,6 +13,7 @@ const CreateEventSchema = z.object({
   dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/, 'Invalid ISO 8601 date-time format'),
   volunteerTasks: z.array(z.string().min(1)).optional(),
   location: z.string().max(200, 'Location must be 200 characters or less').optional(),
+  ageGroups: z.array(z.enum(AGE_GROUPS)).optional(),
   recurrencePattern: z.enum(RECURRENCE_PATTERNS).optional().default('none'),
   recurrenceEndDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'End date must be in YYYY-MM-DD format').optional(),
 });
@@ -76,6 +78,7 @@ const handler = async (event) => {
     dateTime: data.dateTime,
     volunteerTasks: data.volunteerTasks,
     location: data.location,
+    ageGroups: data.ageGroups,
     recurrencePattern: data.recurrencePattern,
     recurrenceEndDate: data.recurrenceEndDate,
   }, userId, userName);

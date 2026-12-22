@@ -3,6 +3,7 @@ const response = require('../../lib/response');
 const Event = require('../../models/event');
 const BookClub = require('../../models/bookclub');
 const { withUser } = require('../../lib/middleware');
+const { AGE_GROUPS } = require('../../lib/age-groups');
 
 const UpdateEventSchema = z.object({
   title: z.string().min(1, 'Title is required').max(100, 'Title must be 100 characters or less').optional(),
@@ -10,6 +11,7 @@ const UpdateEventSchema = z.object({
   dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/, 'Invalid ISO 8601 date-time format').optional(),
   volunteerTasks: z.array(z.string().min(1)).optional(),
   location: z.string().max(200, 'Location must be 200 characters or less').optional(),
+  ageGroups: z.array(z.enum(AGE_GROUPS)).optional(),
   organizers: z.record(z.object({
     name: z.string(),
     nominatedAt: z.string(),

@@ -1,5 +1,5 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
-import { ApiResponse, Book, BookListResponse, User, UploadUrlResponse, ProfileUpdateData, BookMetadata, BookClub, BookClubListResponse, ExtractedMetadata, DMConversation, DMConversationList, DMMessage, DMMessageList, LostFoundItem, LostFoundListResponse, LostFoundStatus, LostFoundItemType, ClubEvent } from '../types';
+import { ApiResponse, Book, BookListResponse, User, UploadUrlResponse, ProfileUpdateData, BookMetadata, BookClub, BookClubListResponse, ExtractedMetadata, DMConversation, DMConversationList, DMMessage, DMMessageList, LostFoundItem, LostFoundListResponse, LostFoundStatus, LostFoundItemType, ClubEvent, AgeGroup } from '../types';
 import { config } from '../config';
 import { getCookie, setCookie, getBaseDomain } from '../utils/cookies';
 
@@ -975,6 +975,7 @@ class ApiService {
     title: string;
     description?: string;
     location?: string;
+    ageGroups?: AgeGroup[];
     dateTime: string;
     volunteerTasks?: string[];
     recurrencePattern?: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';

@@ -18,14 +18,23 @@ async function getAuthenticatedUserId(event) {
   const token = authHeader.startsWith('Bearer ')
     ? authHeader.slice('Bearer '.length)
     : authHeader || null;
-  if (!token) return null;
+  // The web app sends the Cognito ID token as the Bearer token and the access
+  // token in X-Access-Token. Cognito's getUser only accepts access tokens, so on
+  // routes without an API Gateway authorizer try both.
+  const accessToken =
+    (event.headers && (event.headers['X-Access-Token'] || event.headers['x-access-token'])) || null;
+  const candidates = [...new Set([token, accessToken].filter(Boolean))];
 
-  try {
-    const currentUser = await User.getCurrentUser(token);
-    return currentUser?.userId || null;
-  } catch {
-    return null;
+  for (const candidate of candidates) {
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      const currentUser = await User.getCurrentUser(candidate);
+      if (currentUser?.userId) return currentUser.userId;
+    } catch {
+      // try the next candidate
+    }
   }
+  return null;
 }
 
 module.exports = { getAuthenticatedUserId };

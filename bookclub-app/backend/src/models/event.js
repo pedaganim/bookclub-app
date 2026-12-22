@@ -2,6 +2,10 @@ const { v4: uuidv4 } = require('uuid');
 const LocalStorage = require('../lib/local-storage');
 const dynamoDb = require('../lib/dynamodb');
 const { getTableName } = require('../lib/table-names');
+const { AGE_GROUPS } = require('../lib/age-groups');
+
+const cleanAgeGroups = (groups) =>
+  Array.isArray(groups) ? [...new Set(groups.filter((g) => AGE_GROUPS.includes(g)))] : [];
 
 const isOffline = () =>
   process.env.IS_OFFLINE === 'true' ||
@@ -22,6 +26,7 @@ class Event {
       description: data.description || '',
       dateTime: data.dateTime,
       location: data.location || '',
+      ageGroups: cleanAgeGroups(data.ageGroups),
       createdBy: userId,
       creatorName: userName || 'Anonymous',
       organizers: {
@@ -200,6 +205,7 @@ class Event {
       if (updates.title !== undefined) allowedUpdates.title = updates.title;
       if (updates.description !== undefined) allowedUpdates.description = updates.description;
       if (updates.location !== undefined) allowedUpdates.location = updates.location;
+      if (updates.ageGroups !== undefined) allowedUpdates.ageGroups = cleanAgeGroups(updates.ageGroups);
       if (updates.volunteerTasks !== undefined) allowedUpdates.volunteerTasks = updates.volunteerTasks;
       
       if (Object.keys(allowedUpdates).length > 0) {
@@ -302,6 +308,7 @@ class Event {
     if (updates.description !== undefined) allowed.description = updates.description;
     if (updates.dateTime !== undefined) allowed.dateTime = updates.dateTime;
     if (updates.location !== undefined) allowed.location = updates.location;
+    if (updates.ageGroups !== undefined) allowed.ageGroups = cleanAgeGroups(updates.ageGroups);
     if (Array.isArray(updates.volunteerTasks)) allowed.volunteerTasks = updates.volunteerTasks;
     if (updates.volunteers !== undefined) allowed.volunteers = updates.volunteers;
     if (updates.rsvps !== undefined) allowed.rsvps = updates.rsvps;

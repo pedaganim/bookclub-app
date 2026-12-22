@@ -1233,6 +1233,9 @@ functions:
               Ref: ApiGatewayAuthorizer
 
   # Club Events handlers
+  # Public (no authorizer): activities in public neighbourhoods are visible
+  # to logged-out visitors. The handler resolves the user when a token is sent
+  # and still enforces membership for private neighbourhoods.
   listEvents:
     handler: src/handlers/events/list.handler
     events:
@@ -1248,10 +1251,6 @@ functions:
               - X-Amz-Date
               - X-Api-Key
               - X-Amz-Security-Token
-          authorizer:
-            type: COGNITO_USER_POOLS
-            authorizerId:
-              Ref: ApiGatewayAuthorizer
 
   createEvent:
     handler: src/handlers/events/create.handler

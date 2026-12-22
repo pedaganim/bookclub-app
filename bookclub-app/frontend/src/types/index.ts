@@ -245,6 +245,7 @@ export interface ClubEvent {
   title: string;
   description?: string;
   location?: string;
+  ageGroups?: AgeGroup[];
   dateTime: string;
   createdBy: string;
   creatorName: string;
@@ -261,6 +262,8 @@ export interface ClubEvent {
   createdAt: string;
   updatedAt: string;
 }
+
+export type AgeGroup = 'all-ages' | 'under-5' | 'kids' | 'teens' | 'adults' | 'seniors';
 
 export type RecurrencePattern = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
 

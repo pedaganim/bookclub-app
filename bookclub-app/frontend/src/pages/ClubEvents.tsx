@@ -2,7 +2,8 @@ import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
-import { BookClub, ClubEvent, RecurrencePattern } from '../types';
+import { AgeGroup, BookClub, ClubEvent, RecurrencePattern } from '../types';
+import { AGE_FILTERS, AGE_GROUPS, ageGroupLabel, matchesAgeFilter } from '../utils/ageGroups';
 import SEO from '../components/SEO';
 import {
   CalendarIcon,
@@ -22,10 +23,12 @@ import {
 const ClubEvents: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, loading: authLoading } = useAuth();
   
   const [clubId, setClubId] = useState<string | null>(null);
   const [club, setClub] = useState<BookClub | null>(null);
+  // Public club info from the slug lookup; used for logged-out visitors.
+  const [resolvedClub, setResolvedClub] = useState<BookClub | null>(null);
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
   
@@ -52,6 +55,11 @@ const ClubEvents: React.FC = () => {
   const [pickerDateLabel, setPickerDateLabel] = useState<string>('');
   const [newDescription, setNewDescription] = useState('');
   const [newLocation, setNewLocation] = useState('');
+  const [newAgeGroups, setNewAgeGroups] = useState<AgeGroup[]>([]);
+  const [ageFilter, setAgeFilter] = useState<AgeGroup | 'any'>('any');
+  const visibleEvents = events.filter(evt => matchesAgeFilter(evt, ageFilter));
+  const toggleNewAgeGroup = (g: AgeGroup) =>
+    setNewAgeGroups(prev => (prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]));
   const [newDateTime, setNewDateTime] = useState('');
   const [newTasks, setNewTasks] = useState<string[]>([]);
   const [taskInput, setTaskInput] = useState('');
@@ -118,7 +126,7 @@ const ClubEvents: React.FC = () => {
   };
 
   const getEventsForDate = (date: Date) => {
-    return events.filter(evt => {
+    return visibleEvents.filter(evt => {
       const d = new Date(evt.dateTime);
       return d.getFullYear() === date.getFullYear() &&
              d.getMonth() === date.getMonth() &&
@@ -138,6 +146,7 @@ const ClubEvents: React.FC = () => {
     apiService.resolveClubSlug(slug)
       .then(resolved => {
         if (resolved?.clubId) {
+          setResolvedClub(resolved);
           setClubId(resolved.clubId);
         } else {
           setError('Club not found');
@@ -181,12 +190,17 @@ const ClubEvents: React.FC = () => {
 
   // Fetch Club and its Events
   const fetchClubAndEvents = useCallback(async () => {
-    if (!clubId) return;
+    if (!clubId || authLoading) return;
     try {
       setLoading(true);
       setError('');
+      if (!isAuthenticated && !resolvedClub) {
+        setError('Please sign in to view this neighbourhood');
+        return;
+      }
       const [clubData, eventsData] = await Promise.all([
-        apiService.getClub(clubId),
+        // Logged-out visitors can't call the club details endpoint; use the public slug lookup.
+        isAuthenticated ? apiService.getClub(clubId) : Promise.resolve({ ...resolvedClub!, isMember: false }),
         apiService.listEvents(clubId)
       ]);
       setClub(clubData);
@@ -200,7 +214,7 @@ const ClubEvents: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [clubId]);
+  }, [clubId, authLoading, isAuthenticated, resolvedClub]);
 
   useEffect(() => {
     if (clubId) {
@@ -437,6 +451,7 @@ const ClubEvents: React.FC = () => {
     setNewTitle(event.title);
     setNewDescription(event.description || '');
     setNewLocation(event.location || '');
+    setNewAgeGroups(event.ageGroups || []);
     setNewDateTime(formatToDateTimeLocal(event.dateTime));
     setNewTasks(event.volunteerTasks || []);
     // Load recurrence info if editing a series event
@@ -449,6 +464,7 @@ const ClubEvents: React.FC = () => {
     setNewTitle('');
     setNewDescription('');
     setNewLocation('');
+    setNewAgeGroups([]);
     setNewDateTime('');
     setNewTasks([]);
     setRecurrencePattern('none');
@@ -511,6 +527,7 @@ const ClubEvents: React.FC = () => {
         title: newTitle.trim(),
         description: newDescription.trim(),
         location: newLocation.trim(),
+        ageGroups: newAgeGroups,
         dateTime: new Date(newDateTime).toISOString(),
         volunteerTasks: newTasks,
         recurrencePattern: recurrencePattern !== 'none' ? recurrencePattern : undefined,
@@ -551,6 +568,7 @@ const ClubEvents: React.FC = () => {
       setNewTitle('');
       setNewDescription('');
       setNewLocation('');
+      setNewAgeGroups([]);
       setNewDateTime('');
       setNewTasks([]);
       setRecurrencePattern('none');
@@ -629,7 +647,10 @@ const ClubEvents: React.FC = () => {
   }
 
   const isCreatorOrAdmin = club && (club.createdBy === user?.userId || club.userRole === 'admin');
-  const noClubs = isAuthenticated && !clubsLoading && userClubs.length === 0;
+  // Public neighbourhoods let non-members browse activities; joining is needed to take part.
+  const isGuest = !!club && !club.isMember && (!user?.userId || club.createdBy !== user.userId);
+  const canParticipate = isAuthenticated && !isGuest;
+  const noClubs = !slug && isAuthenticated && !clubsLoading && userClubs.length === 0;
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-indigo-500 selection:text-white">
@@ -667,7 +688,7 @@ const ClubEvents: React.FC = () => {
                   <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider whitespace-nowrap hidden sm:block">Neighbourhood</span>
                   {clubsLoading ? (
                     <div className="h-[38px] w-36 bg-gray-100 animate-pulse rounded-md" />
-                  ) : userClubs.length > 1 ? (
+                  ) : userClubs.length > 1 && !isGuest ? (
                     <select
                       value={clubId || ''}
                       onChange={e => handleClubChange(e.target.value)}
@@ -685,7 +706,7 @@ const ClubEvents: React.FC = () => {
                 </div>
               )}
 
-              {club && (
+              {club && !isGuest && (
                 <button
                   onClick={() => setShowCreateModal(true)}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-colors"
@@ -696,6 +717,27 @@ const ClubEvents: React.FC = () => {
               )}
             </div>
           </div>
+          {isGuest && (
+            <div className="mt-4 rounded-md bg-indigo-50 border border-indigo-100 px-4 py-3 text-sm text-indigo-800">
+              You're viewing {club?.name} as a guest.{' '}
+              {isAuthenticated ? (
+                <button
+                  onClick={() => navigate(`/neighbourhoods/${club?.slug || slug}/explore`)}
+                  className="font-semibold underline hover:text-indigo-900"
+                >
+                  Join this neighbourhood
+                </button>
+              ) : (
+                <button
+                  onClick={() => navigate('/login')}
+                  className="font-semibold underline hover:text-indigo-900"
+                >
+                  Sign in and join
+                </button>
+              )}{' '}
+              to RSVP, comment or host an activity.
+            </div>
+          )}
         </div>
       </div>
 
@@ -742,10 +784,36 @@ const ClubEvents: React.FC = () => {
             {/* Left Column: Activities List */}
             <div className="lg:col-span-8 space-y-6">
               <h2 className="text-xs font-bold uppercase tracking-wider text-gray-400 px-1 flex items-center gap-1.5">
-                Upcoming Activities ({events.length})
+                Upcoming Activities ({visibleEvents.length})
               </h2>
+              <div className="flex flex-wrap items-center gap-2 px-1" role="group" aria-label="Filter by age">
+                <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider mr-1">Age</span>
+                {[{ value: 'any' as const, label: 'Any age' }, ...AGE_FILTERS].map(opt => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    aria-pressed={ageFilter === opt.value}
+                    onClick={() => setAgeFilter(opt.value)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      ageFilter === opt.value
+                        ? 'bg-indigo-600 border-indigo-600 text-white'
+                        : 'bg-white border-gray-300 text-gray-600 hover:border-indigo-400'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+              {visibleEvents.length === 0 && (
+                <div className="text-center py-12 bg-white rounded-lg border border-gray-200 text-sm text-gray-500">
+                  No activities for this age group yet.{' '}
+                  <button type="button" onClick={() => setAgeFilter('any')} className="font-semibold text-indigo-600 underline">
+                    Show all
+                  </button>
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {events.map((evt) => {
+                {visibleEvents.map((evt) => {
                   const attendingCount = Object.values(evt.rsvps || {}).filter(r => r.status === 'going').length;
                   const volunteerCount = Object.values(evt.volunteers || {}).length;
                   return (
@@ -773,6 +841,16 @@ const ClubEvents: React.FC = () => {
                           {evt.title}
                         </h3>
                         
+                        {evt.ageGroups && evt.ageGroups.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5 mt-2">
+                            {evt.ageGroups.map(g => (
+                              <span key={g} className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">
+                                {ageGroupLabel(g)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
                         {evt.description ? (
                           <p className="text-sm text-gray-500 mt-2 line-clamp-3 leading-relaxed">
                             {evt.description}
@@ -941,7 +1019,7 @@ const ClubEvents: React.FC = () => {
                     </div>
                   )}
 
-                  {club && (
+                  {club && !isGuest && (
                     <button
                       type="button"
                       onClick={() => {
@@ -1031,18 +1109,18 @@ const ClubEvents: React.FC = () => {
                     
                     {/* Admin actions: Edit & Delete & Reminder */}
                     <div className="self-start sm:self-auto flex flex-wrap items-center gap-2">
+                      <a
+                        href={buildGoogleCalendarUrl(selectedEvent)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold uppercase tracking-wider border border-gray-300 transition-colors cursor-pointer"
+                        title="Add to Google Calendar"
+                      >
+                        <CalendarIcon className="h-4 w-4 text-indigo-650" />
+                        Google Calendar
+                      </a>
                       {isAuthenticated && (
                         <>
-                          <a
-                            href={buildGoogleCalendarUrl(selectedEvent)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold uppercase tracking-wider border border-gray-300 transition-colors cursor-pointer"
-                            title="Add to Google Calendar"
-                          >
-                            <CalendarIcon className="h-4 w-4 text-indigo-650" />
-                            Google Calendar
-                          </a>
                           <button
                             type="button"
                             onClick={() => handleDownloadIcs(selectedEvent)}
@@ -1113,7 +1191,7 @@ const ClubEvents: React.FC = () => {
                     </div>
                     
                     {/* Action buttons */}
-                    {isAuthenticated ? (
+                    {canParticipate ? (
                       <div className="grid grid-cols-3 gap-3">
                         {(['going', 'interested', 'not_going'] as const).map((status) => {
                           const isUserStatus = selectedEvent.rsvps?.[user?.userId || '']?.status === status;
@@ -1141,7 +1219,7 @@ const ClubEvents: React.FC = () => {
                       </div>
                     ) : (
                       <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                        Please sign in to RSVP for this event.
+                        {isAuthenticated ? 'Join this neighbourhood to RSVP.' : 'Please sign in to RSVP for this event.'}
                       </p>
                     )}
                   </div>
@@ -1180,7 +1258,7 @@ const ClubEvents: React.FC = () => {
                                   }
                                 </p>
                               </div>
-                              {isAuthenticated && (
+                              {canParticipate && (
                                 volunteer ? (
                                   isMe ? (
                                     <button
@@ -1405,6 +1483,11 @@ const ClubEvents: React.FC = () => {
                     Event Chat Board
                   </h3>
                   
+                  {isGuest ? (
+                    <p className="text-sm text-gray-500">
+                      The chat board is for neighbourhood members. {isAuthenticated ? 'Join this neighbourhood' : 'Sign in and join'} to see and post messages.
+                    </p>
+                  ) : (<>
                   {/* Chat Log */}
                   <div className="h-80 overflow-y-auto pr-2 space-y-4 border-b border-gray-150 pb-4 custom-scrollbar">
                     {(!selectedEvent.discussions || selectedEvent.discussions.length === 0) ? (
@@ -1473,6 +1556,7 @@ const ClubEvents: React.FC = () => {
                       Please sign in to write comments.
                     </p>
                   )}
+                  </>)}
                 </div>
               </div>
             </div>
@@ -1535,6 +1619,28 @@ const ClubEvents: React.FC = () => {
                   placeholder="e.g. Fiction Lovers Hub, 123 Story Lane, or Zoom Link"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-sm text-gray-900 bg-white"
                 />
+              </div>
+
+              {/* Age groups */}
+              <div className="space-y-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Suitable for</span>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Suitable for">
+                  {AGE_GROUPS.map(g => (
+                    <button
+                      key={g.value}
+                      type="button"
+                      aria-pressed={newAgeGroups.includes(g.value)}
+                      onClick={() => toggleNewAgeGroup(g.value)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                        newAgeGroups.includes(g.value)
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-white border-gray-300 text-gray-600 hover:border-indigo-400'
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Date & Time */}
