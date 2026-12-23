@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Book } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import PublicBookCard from '../components/PublicBookCard';
 import SearchBar from '../components/SearchBar';
 import SEO from '../components/SEO';
+import { FEATURED_ACTIVITIES_PATH } from '../config/neighbourhoods';
 
 const FILTER_TYPES = [
   { key: 'all',   label: 'All Items', emoji: '🏛️' },
@@ -99,10 +101,24 @@ const LibraryHub: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {noClubs ? (
-          <div className="text-center py-24">
+          <div className="text-center py-20 bg-white border border-gray-200 rounded-2xl shadow-sm px-6 max-w-lg mx-auto">
             <p className="text-5xl mb-4">🏛️</p>
-            <p className="font-bold text-gray-700 text-lg">You're not in any neighbourhoods yet</p>
-            <p className="text-sm text-gray-400 mt-2">Join a neighbourhood to browse its shared library</p>
+            <p className="font-bold text-gray-800 text-lg">You're not in any neighbourhoods yet</p>
+            <p className="text-sm text-gray-500 mt-2">Join a neighbourhood to browse and borrow items shared by your neighbours.</p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                to="/neighbourhoods/browse"
+                className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors shadow-sm"
+              >
+                Browse Neighbourhoods
+              </Link>
+              <Link
+                to={FEATURED_ACTIVITIES_PATH}
+                className="px-5 py-2.5 bg-white text-gray-700 border border-gray-300 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-colors"
+              >
+                Explore Activities
+              </Link>
+            </div>
           </div>
         ) : (
           <>

@@ -299,7 +299,7 @@ async function main() {
       console.log(`  would add: ${e.dateTime}  ${e.title}${e.recurrencePattern ? ` (${e.recurrencePattern} to ${e.recurrenceEndDate})` : ''}`);
       continue;
     }
-    const created = await Event.createSeries(data, owner.userId, owner.name);
+    const created = await Event.createSeries(data, owner.userId, ''); // no 'Organized by': these are run by others
     console.log(`  added: ${e.title} (${created.length} occurrence${created.length > 1 ? 's' : ''})`);
   }
   console.log('Done.');

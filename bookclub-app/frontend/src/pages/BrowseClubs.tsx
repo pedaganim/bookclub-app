@@ -20,7 +20,7 @@ const BrowseClubs: React.FC = () => {
   const [tokenStack, setTokenStack] = useState<string[]>([]); // to support Previous
   const [requestingId, setRequestingId] = useState<string | null>(null);
   const [requestedClubIds, setRequestedClubIds] = useState<Set<string>>(new Set());
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, canAccessClubs, refreshClubMembership } = useAuth();
   const [userClubIds, setUserClubIds] = useState<Set<string>>(new Set());
   const { addNotification } = useNotification();
   const navigate = useNavigate();
@@ -112,14 +112,24 @@ const BrowseClubs: React.FC = () => {
     }
     try {
       setRequestingId(club.clubId);
-      await apiService.requestClubJoin(club.clubId);
-      // Optimistically mark as requested
-      setRequestedClubIds((prev) => {
-        const next = new Set(prev);
-        next.add(club.clubId);
-        return next;
-      });
-      addNotification('success', 'Request sent');
+      const res = await apiService.requestClubJoin(club.clubId);
+      if (res?.status === 'active') {
+        setUserClubIds((prev) => {
+          const next = new Set(prev);
+          next.add(club.clubId);
+          return next;
+        });
+        await refreshClubMembership?.();
+        addNotification('success', `Joined ${club.name}`);
+      } else {
+        // Optimistically mark as requested
+        setRequestedClubIds((prev) => {
+          const next = new Set(prev);
+          next.add(club.clubId);
+          return next;
+        });
+        addNotification('success', 'Request sent');
+      }
     } catch (e: any) {
       addNotification('error', e.message || 'Failed to request join');
     } finally {
@@ -196,7 +206,7 @@ const BrowseClubs: React.FC = () => {
         {/* Secondary tabs */}
         <div className="mb-8 border-b border-gray-200">
           <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-            {isAuthenticated && (
+            {isAuthenticated && canAccessClubs && (
               <NavLink
                 to="/neighbourhoods"
                 end

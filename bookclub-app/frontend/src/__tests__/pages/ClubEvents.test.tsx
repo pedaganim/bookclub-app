@@ -36,6 +36,7 @@ jest.mock('../../services/api', () => ({
     updateEvent: jest.fn(),
     deleteEvent: jest.fn(),
     listMembers: jest.fn(),
+    requestClubJoin: jest.fn(),
   },
 }));
 
@@ -140,8 +141,9 @@ describe('ClubEvents Page Component', () => {
     expect(screen.getByText('Hyped for Dune!')).toBeInTheDocument();
   });
 
-  it('shows a guest banner and hides Host an Activity for non-members of a public neighbourhood', async () => {
-    (apiService.getClub as jest.Mock).mockResolvedValue({ ...dummyClub, name: 'Wyndham', isMember: false, userRole: null });
+  it('shows a guest banner, hides Host an Activity, and lets signed-in guests request to join directly without bouncing', async () => {
+    (apiService.getClub as jest.Mock).mockResolvedValue({ ...dummyClub, name: 'Wyndham', slug: 'wyndham', isMember: false, userRole: null });
+    (apiService.requestClubJoin as jest.Mock).mockResolvedValue({ status: 'pending' });
     render(
       <TestWrapper>
         <ClubEvents />
@@ -150,11 +152,17 @@ describe('ClubEvents Page Component', () => {
 
     expect(await screen.findByText('Wyndham Activities')).toBeInTheDocument();
     expect(await screen.findByText(/viewing Wyndham as a guest/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /join this neighbourhood/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /back to home/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /host an activity/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /join this neighbourhood/i }));
+    await waitFor(() => expect(apiService.requestClubJoin).toHaveBeenCalledWith('club-fiction-001'));
+    expect(await screen.findByText(/request to join/i)).toBeInTheDocument();
+    expect(mockNavigate).not.toHaveBeenCalledWith('/neighbourhoods/wyndham/explore');
   });
 
-  it('lets a logged-out visitor browse a public neighbourhood using the public slug lookup', async () => {
+  it('lets a logged-out visitor browse a public neighbourhood and preserves join intent + return path on sign in', async () => {
+    localStorage.removeItem('pendingClubJoin');
     mockUseAuth.mockReturnValue({ isAuthenticated: false, user: null, loading: false });
     mockParams = { slug: 'wyndham' };
     (apiService.resolveClubSlug as jest.Mock).mockResolvedValue({ clubId: 'club-w', name: 'Wyndham', slug: 'wyndham', isPrivate: false });
@@ -171,8 +179,11 @@ describe('ClubEvents Page Component', () => {
     expect(await screen.findByText('Australia Day')).toBeInTheDocument();
     expect(apiService.getClub).not.toHaveBeenCalled();
     expect(apiService.listEvents).toHaveBeenCalledWith('club-w');
-    expect(screen.getByRole('button', { name: /sign in and join/i })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /host an activity/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /sign in and join/i }));
+    expect(localStorage.getItem('pendingClubJoin')).toBe('club-w');
+    expect(mockNavigate).toHaveBeenCalledWith('/login', { state: { from: '/neighbourhoods/wyndham/activities' } });
 
     fireEvent.click(screen.getByText('Australia Day'));
     expect(await screen.findByText(/please sign in to rsvp/i)).toBeInTheDocument();

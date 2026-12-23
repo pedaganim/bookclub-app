@@ -118,16 +118,28 @@ const LostFoundHub: React.FC = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {!isAuthenticated ? (
-          <div className="text-center py-24">
+          <div className="text-center py-20 bg-white border border-gray-200 rounded-2xl shadow-sm px-6 max-w-lg mx-auto">
             <p className="text-5xl mb-4">🧾</p>
-            <p className="font-bold text-gray-700 text-lg">Sign in to view Lost & Found</p>
-            <p className="text-sm text-gray-400 mt-2">Lost & Found is specific to your club</p>
+            <p className="font-bold text-gray-800 text-lg">Sign in to view Lost & Found</p>
+            <p className="text-sm text-gray-500 mt-2">Lost & Found is specific to your neighbourhood</p>
+            <button
+              onClick={() => navigate('/login', { state: { from: '/library/lost-found' } })}
+              className="mt-6 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors shadow-sm"
+            >
+              Sign In
+            </button>
           </div>
         ) : noClubs ? (
-          <div className="text-center py-24">
+          <div className="text-center py-20 bg-white border border-gray-200 rounded-2xl shadow-sm px-6 max-w-lg mx-auto">
             <p className="text-5xl mb-4">🏛️</p>
-            <p className="font-bold text-gray-700 text-lg">You're not in any clubs yet</p>
-            <p className="text-sm text-gray-400 mt-2">Join a club to see its Lost & Found</p>
+            <p className="font-bold text-gray-800 text-lg">You're not in any neighbourhoods yet</p>
+            <p className="text-sm text-gray-500 mt-2">Join a neighbourhood to view and post Lost & Found items.</p>
+            <button
+              onClick={() => navigate('/neighbourhoods/browse')}
+              className="mt-6 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors shadow-sm"
+            >
+              Browse Neighbourhoods
+            </button>
           </div>
         ) : (
           <>

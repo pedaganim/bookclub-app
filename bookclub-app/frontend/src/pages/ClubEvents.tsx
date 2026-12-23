@@ -24,7 +24,7 @@ import {
 const ClubEvents: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { isAuthenticated, user, loading: authLoading } = useAuth();
+  const { isAuthenticated, user, loading: authLoading, refreshClubMembership } = useAuth();
   
   const [clubId, setClubId] = useState<string | null>(null);
   const [club, setClub] = useState<BookClub | null>(null);
@@ -32,6 +32,8 @@ const ClubEvents: React.FC = () => {
   const [resolvedClub, setResolvedClub] = useState<BookClub | null>(null);
   const [events, setEvents] = useState<ClubEvent[]>([]);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [joiningNeighbourhood, setJoiningNeighbourhood] = useState(false);
+  const [joinRequested, setJoinRequested] = useState(false);
   
   // Organizer management states
   const [clubMembers, setClubMembers] = useState<any[]>([]);
@@ -590,6 +592,39 @@ const ClubEvents: React.FC = () => {
     }
   };
 
+  // Guest Join Handler (avoids bouncing guests to ClubProtectedRoute /explore)
+  const handleGuestJoin = async () => {
+    const currentPath = `/neighbourhoods/${club?.slug || slug}/activities`;
+    if (!isAuthenticated) {
+      if (clubId) {
+        try {
+          localStorage.setItem('pendingClubJoin', clubId);
+        } catch (_) {
+          // ignore storage errors
+        }
+      }
+      navigate('/login', { state: { from: currentPath } });
+      return;
+    }
+    if (!clubId || joiningNeighbourhood) return;
+    try {
+      setJoiningNeighbourhood(true);
+      setActionError('');
+      const res = await apiService.requestClubJoin(clubId);
+      if (res?.status === 'active') {
+        setClub(prev => (prev ? { ...prev, isMember: true, userStatus: 'active' } : prev));
+        await refreshClubMembership?.();
+      } else {
+        setJoinRequested(true);
+        setClub(prev => (prev ? { ...prev, userStatus: 'pending' } : prev));
+      }
+    } catch (e: any) {
+      setActionError(e.message || 'Failed to request to join neighbourhood');
+    } finally {
+      setJoiningNeighbourhood(false);
+    }
+  };
+
   // Date Formatting Helpers
   const formatEventDate = (isoString: string) => {
     try {
@@ -667,11 +702,11 @@ const ClubEvents: React.FC = () => {
             <div>
               {slug && (
                 <button
-                  onClick={() => navigate(`/neighbourhoods/${slug}/explore`)}
+                  onClick={() => navigate(isGuest ? '/' : `/neighbourhoods/${slug}/explore`)}
                   className="inline-flex items-center gap-2 text-xs font-bold text-indigo-600 hover:text-indigo-800 uppercase tracking-wider mb-2 group"
                 >
                   <ArrowLeftIcon className="h-3.5 w-3.5 transform group-hover:-translate-x-1 transition-transform" />
-                  Back to Neighbourhood
+                  {isGuest ? 'Back to Home' : 'Back to Neighbourhood'}
                 </button>
               )}
               <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase italic">
@@ -720,23 +755,32 @@ const ClubEvents: React.FC = () => {
           </div>
           {isGuest && (
             <div className="mt-4 rounded-md bg-indigo-50 border border-indigo-100 px-4 py-3 text-sm text-indigo-800">
-              You're viewing {club?.name} as a guest.{' '}
-              {isAuthenticated ? (
-                <button
-                  onClick={() => navigate(`/neighbourhoods/${club?.slug || slug}/explore`)}
-                  className="font-semibold underline hover:text-indigo-900"
-                >
-                  Join this neighbourhood
-                </button>
+              {joinRequested || club?.userStatus === 'pending' ? (
+                <>
+                  Your request to join <strong>{club?.name}</strong> is pending approval. You'll be able to RSVP, comment, and host activities once approved.
+                </>
               ) : (
-                <button
-                  onClick={() => navigate('/login')}
-                  className="font-semibold underline hover:text-indigo-900"
-                >
-                  Sign in and join
-                </button>
-              )}{' '}
-              to RSVP, comment or host an activity.
+                <>
+                  You're viewing {club?.name} as a guest.{' '}
+                  {isAuthenticated ? (
+                    <button
+                      onClick={handleGuestJoin}
+                      disabled={joiningNeighbourhood}
+                      className="font-semibold underline hover:text-indigo-900 disabled:opacity-50"
+                    >
+                      {joiningNeighbourhood ? 'Sending request…' : 'Join this neighbourhood'}
+                    </button>
+                  ) : (
+                    <button
+                      onClick={handleGuestJoin}
+                      className="font-semibold underline hover:text-indigo-900"
+                    >
+                      Sign in and join
+                    </button>
+                  )}{' '}
+                  to RSVP, comment or host an activity.
+                </>
+              )}
             </div>
           )}
         </div>
@@ -766,10 +810,16 @@ const ClubEvents: React.FC = () => {
         )}
 
         {noClubs ? (
-          <div className="text-center py-24 bg-white rounded-lg border border-gray-200 shadow-sm">
+          <div className="text-center py-20 bg-white rounded-lg border border-gray-200 shadow-sm px-6">
             <p className="text-5xl mb-4">📅</p>
-            <p className="font-bold text-gray-700 text-lg">You're not in any neighbourhoods yet</p>
-            <p className="text-sm text-gray-400 mt-2">Join a neighbourhood to view or host activities</p>
+            <p className="font-bold text-gray-800 text-lg">You're not in any neighbourhoods yet</p>
+            <p className="text-sm text-gray-500 mt-2">Join a neighbourhood to view or host activities</p>
+            <button
+              onClick={() => navigate('/neighbourhoods/browse')}
+              className="mt-6 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors shadow-sm"
+            >
+              Browse Neighbourhoods
+            </button>
           </div>
         ) : events.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-lg border border-gray-200 shadow-sm">
@@ -1101,10 +1151,12 @@ const ClubEvents: React.FC = () => {
                             {selectedEvent.location}
                           </span>
                         )}
-                        <span className="flex items-center gap-1">
-                          <UserIcon className="h-4 w-4 text-indigo-500" />
-                          Organized by {selectedEvent.creatorName}
-                        </span>
+                        {selectedEvent.creatorName && (
+                          <span className="flex items-center gap-1">
+                            <UserIcon className="h-4 w-4 text-indigo-500" />
+                            Organized by {selectedEvent.creatorName}
+                          </span>
+                        )}
                       </div>
                     </div>
                     
@@ -1297,7 +1349,8 @@ const ClubEvents: React.FC = () => {
                   
                   {/* List of current organizers */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {/* Creator */}
+                    {/* Creator (hidden when the listing has no organiser name) */}
+                    {selectedEvent.creatorName && (
                     <div className="p-3 bg-indigo-50/50 border border-indigo-100 rounded-lg flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <div className="h-7 w-7 rounded-full bg-indigo-650 flex items-center justify-center text-xs font-bold text-white uppercase">
@@ -1309,6 +1362,7 @@ const ClubEvents: React.FC = () => {
                         </div>
                       </div>
                     </div>
+                    )}
 
                     {/* Nominated Organizers */}
                     {Object.entries(selectedEvent.organizers || {}).map(([uid, orgInfo]) => {

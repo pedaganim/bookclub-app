@@ -32,7 +32,7 @@ const handler = async (event) => {
   // Members' personal details stay members-only.
   const forViewer = (e) => (canSeeAll ? e : {
     ...e,
-    creatorName: String(e.creatorName || '').trim().split(/\s+/)[0] || 'A neighbour',
+    creatorName: String(e.creatorName || '').trim().split(/\s+/)[0],
     organizers: {},
     rsvps: {},
     volunteers: {},

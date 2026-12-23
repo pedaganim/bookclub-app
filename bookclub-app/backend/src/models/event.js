@@ -28,10 +28,12 @@ class Event {
       location: data.location || '',
       ageGroups: cleanAgeGroups(data.ageGroups),
       createdBy: userId,
-      creatorName: userName || 'Anonymous',
+      // An explicit '' means "don't show an organiser" (used for listings of
+      // events run by other organisations); undefined still falls back.
+      creatorName: userName ?? 'Anonymous',
       organizers: {
         [userId]: {
-          name: userName || 'Anonymous',
+          name: userName ?? 'Anonymous',
           nominatedAt: now
         }
       },

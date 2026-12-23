@@ -4,9 +4,12 @@ User-agent: *
 # Public pages are allowed by default, 
 # but we explicitly disallow authenticated or private areas.
 Disallow: /messages/
-# Public club Discovery
-Allow: /clubs/browse
-Allow: /clubs/*/explore
+# Public neighbourhood activities
+Allow: /neighbourhoods/*/activities
+Disallow: /neighbourhoods/*/requests
+Disallow: /neighbourhoods/*/members
+Disallow: /neighbourhoods/*/join-qr
+# Legacy club URLs (redirect to sign-in pages)
 Disallow: /clubs/*
 Disallow: /clubs/*/requests
 Disallow: /clubs/*/settings
