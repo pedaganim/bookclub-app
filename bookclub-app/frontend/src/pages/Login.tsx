@@ -31,8 +31,8 @@ const Login: React.FC = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-6 px-4 sm:py-12 sm:px-6 lg:px-8">
       <SEO 
-        title="Login"
-        description="Sign in to your Community Library account to discover books, join clubs, and connect with other readers in your neighborhood."
+        title="Sign In"
+        description="Sign in to TownWink to discover local family activities, borrow books and toys from neighbours, and connect with your neighbourhood."
       />
       <div className="max-w-md w-full space-y-6 sm:space-y-8">
         <div>
@@ -53,28 +53,19 @@ const Login: React.FC = () => {
 
         {/* Onboarding Strip */}
         <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 sm:p-6 space-y-3 sm:space-y-4">
-          <h3 className="text-base sm:text-lg font-medium text-indigo-900">How it works</h3>
+          <h3 className="text-base sm:text-lg font-medium text-indigo-900">How TownWink works</h3>
           <div className="space-y-3">
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
-              <div className="flex items-center gap-2">
-                <img src="/icons/upload.svg" alt="Upload" className="w-4 h-4" />
-                <p className="text-sm text-indigo-800">Upload a book cover image — we auto-detect title and author</p>
-              </div>
+              <p className="text-sm text-indigo-800">Discover and RSVP to local family activities and holiday meetups</p>
             </div>
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
-              <div className="flex items-center gap-2">
-                <img src="/icons/swap.svg" alt="Swap" className="w-4 h-4" />
-                <p className="text-sm text-indigo-800">Swap books with your friends and neighbours</p>
-              </div>
+              <p className="text-sm text-indigo-800">Borrow and share books, toys, tools, and games with neighbours</p>
             </div>
             <div className="flex items-start space-x-3">
               <div className="flex-shrink-0 w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
-              <div className="flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" aria-label="Search"><circle cx="11" cy="11" r="7" stroke="#4338ca" strokeWidth="2" fill="none"/><line x1="16.5" y1="16.5" x2="21" y2="21" stroke="#6366f1" strokeWidth="2" strokeLinecap="round"/></svg>
-                <p className="text-sm text-indigo-800">Search for books within your groups</p>
-              </div>
+              <p className="text-sm text-indigo-800">Connect safely within your local neighbourhood and Lost & Found</p>
             </div>
           </div>
         </div>

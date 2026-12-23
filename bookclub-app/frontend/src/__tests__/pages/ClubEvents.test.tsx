@@ -8,12 +8,14 @@ import { BrandProvider } from '../../contexts/BrandContext';
 
 const mockNavigate = jest.fn();
 let mockParams = { slug: 'club-fiction-001' };
+let mockLocation: { pathname: string; state: any } = { pathname: '/neighbourhoods/club-fiction-001/activities', state: null };
 const mockUseAuth = jest.fn();
 
 // Mock react-router-dom
 jest.mock('react-router-dom', () => ({
   useParams: () => mockParams,
   useNavigate: () => mockNavigate,
+  useLocation: () => mockLocation,
 }), { virtual: true });
 
 // Mock AuthContext
@@ -126,12 +128,14 @@ describe('ClubEvents Page Component', () => {
     // Verify club name and title
     expect(await screen.findByText('Fiction Lovers Activities')).toBeInTheDocument();
     
-    // Find event card and click it to open details view
+    // Find event card and click it to open details view and update URL
     const eventCard = await screen.findByText('Reading Dune: Part 1');
     fireEvent.click(eventCard);
+    expect(mockNavigate).toHaveBeenCalledWith('/neighbourhoods/club-fiction-001/activities/evt-100');
 
-    // Verify location is shown in event detail
+    // Verify location and Share link button are shown in event detail
     expect(await screen.findByText('Central Library Room 3A')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /share link/i })).toBeInTheDocument();
 
     // Verify volunteering tasks are rendered
     expect(screen.getByText('Bring snacks')).toBeInTheDocument();

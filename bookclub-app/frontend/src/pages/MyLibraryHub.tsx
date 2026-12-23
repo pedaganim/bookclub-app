@@ -20,7 +20,7 @@ const FILTER_CHIPS = [
 const MyLibraryHub: React.FC = () => {
   const { user } = useAuth();
   const { addNotification } = useNotification();
-  const { openModal } = useUploadModal();
+  const { openModal, createdVersion } = useUploadModal();
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -46,7 +46,7 @@ const MyLibraryHub: React.FC = () => {
     }
   }, [user]);
 
-  useEffect(() => { fetchItems(); }, [fetchItems]);
+  useEffect(() => { fetchItems(); }, [fetchItems, createdVersion]);
 
   const handleDelete = async (id: string) => {
     try {
@@ -165,30 +165,12 @@ const MyLibraryHub: React.FC = () => {
         )}
 
         {/* Search */}
-        <div className="mb-4">
+        <div className="mb-6">
           <SearchBar
             onSearch={setSearch}
             placeholder="Search my items…"
             value={search}
           />
-        </div>
-
-        {/* Filter chips */}
-        <div className="flex flex-wrap md:flex-nowrap gap-2 pb-1 mb-5">
-          {FILTER_CHIPS.map(t => (
-            <button
-              key={t.key}
-              onClick={() => setActiveFilter(t.key)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-semibold border transition-all ${
-                activeFilter === t.key
-                  ? 'bg-indigo-600 text-white border-transparent shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              <span>{t.emoji}</span>
-              <span>{t.label}</span>
-            </button>
-          ))}
         </div>
 
         {loading ? (
@@ -197,7 +179,7 @@ const MyLibraryHub: React.FC = () => {
           </div>
         ) : filtered.length === 0 ? (
           <div className="text-center py-20">
-            <p className="text-4xl mb-3">�</p>
+            <p className="text-4xl mb-3">📦</p>
             <p className="font-bold text-gray-700">
               {activeFilter === 'all' ? 'No items yet' : `No ${FILTER_CHIPS.find(f => f.key === activeFilter)?.label?.toLowerCase() || ''} items`}
             </p>

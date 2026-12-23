@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { LostFoundItem, LostFoundStatus } from '../types';
@@ -24,6 +24,7 @@ interface UserClub { clubId: string; name: string; userStatus: string; }
 const LostFoundHub: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [userClubs, setUserClubs] = useState<UserClub[]>([]);
   const [selectedClubId, setSelectedClubId] = useState('');
@@ -71,19 +72,27 @@ const LostFoundHub: React.FC = () => {
 
   useEffect(() => { fetchItems(); }, [fetchItems]);
 
+  useEffect(() => {
+    const state = location.state as { openPost?: boolean } | null;
+    if (state?.openPost && isAuthenticated && selectedClubId) {
+      setShowPost(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, isAuthenticated, selectedClubId, navigate]);
+
   const selectedClub = userClubs.find(c => c.clubId === selectedClubId);
   const noClubs = isAuthenticated && !clubsLoading && userClubs.length === 0;
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <SEO title="Lost & Found — Community Library" description="Report and reclaim lost items within your club." />
+      <SEO title="Lost & Found — TownWink" description="Report and reclaim lost items within your neighbourhood." />
 
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase italic">🧾 Lost & Found</h1>
-              <p className="text-sm text-gray-500 mt-1 font-medium">Items found within your club — help return them to their owners</p>
+              <p className="text-sm text-gray-500 mt-1 font-medium">Items found within your neighbourhood — help return them to their owners</p>
             </div>
             {isAuthenticated && selectedClubId && !noClubs && (
               <div className="flex items-center gap-3">

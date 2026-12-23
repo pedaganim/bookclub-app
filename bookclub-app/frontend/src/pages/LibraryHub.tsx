@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Book } from '../types';
 import { useAuth } from '../contexts/AuthContext';
+import { useUploadModal } from '../contexts/UploadModalContext';
 import PublicBookCard from '../components/PublicBookCard';
 import SearchBar from '../components/SearchBar';
 import SEO from '../components/SEO';
@@ -25,6 +26,7 @@ interface UserClub {
 
 const LibraryHub: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
+  const { createdVersion } = useUploadModal();
   const [activeFilter, setActiveFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [items, setItems] = useState<Book[]>([]);
@@ -70,7 +72,7 @@ const LibraryHub: React.FC = () => {
     }
   }, [isAuthenticated, selectedClubId, user?.userId]);
 
-  useEffect(() => { fetchItems(); }, [fetchItems]);
+  useEffect(() => { fetchItems(); }, [fetchItems, createdVersion]);
 
   const filtered = items.filter((i: any) => {
     const matchType = activeFilter === 'all'

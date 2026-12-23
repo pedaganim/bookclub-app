@@ -1,120 +1,46 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Book, BookClub } from '../types';
+import { Book, BookClub, ClubEvent } from '../types';
 import { apiService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useBrand } from '../contexts/BrandContext';
 import PublicBookCard from '../components/PublicBookCard';
+import LinkifiedText from '../components/LinkifiedText';
 import SEO from '../components/SEO';
-import { FEATURED_ACTIVITIES_PATH } from '../config/neighbourhoods';
+import { FEATURED_ACTIVITIES_PATH, FEATURED_NEIGHBOURHOOD_SLUG } from '../config/neighbourhoods';
+import { ageGroupLabel } from '../utils/ageGroups';
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
   MapPinIcon,
+  UsersIcon,
   XMarkIcon
 } from '@heroicons/react/24/outline';
 
-interface PrototypeActivity {
-  id: string;
-  title: string;
-  category: 'Arts' | 'STEM' | 'Outdoors' | 'Sport' | 'Reading' | 'Dance';
-  suburb: string;
-  minAge: number;
-  maxAge: number;
-  cost: number | null;
-  date: string;
-  time: string;
-  description: string;
-  host: string;
-  distance: string;
-}
+type ActivityCategory = 'Arts' | 'STEM' | 'Outdoors' | 'Sport' | 'Reading' | 'Dance' | 'Community';
 
-const SAMPLE_ACTIVITIES: PrototypeActivity[] = [
-  {
-    id: 'act-1',
-    title: 'Creative little makers',
-    category: 'Arts',
-    suburb: 'Werribee',
-    minAge: 5,
-    maxAge: 12,
-    cost: 0,
-    date: '2026-12-21',
-    time: '09:30',
-    description: 'A morning of colour, clay and big ideas. Create something wonderful to take home.',
-    host: 'Community Arts Studio',
-    distance: '350 m away',
-  },
-  {
-    id: 'act-2',
-    title: 'Build a robot, change the world',
-    category: 'STEM',
-    suburb: 'Tarneit',
-    minAge: 8,
-    maxAge: 14,
-    cost: 35,
-    date: '2026-12-22',
-    time: '10:00',
-    description: 'Team up, experiment and bring your very own robot creation to life with local junior makers.',
-    host: 'Little Inventors',
-    distance: '750 m away',
-  },
-  {
-    id: 'act-3',
-    title: 'Wild explorers club',
-    category: 'Outdoors',
-    suburb: 'Point Cook',
-    minAge: 6,
-    maxAge: 12,
-    cost: 15,
-    date: '2026-12-23',
-    time: '09:00',
-    description: 'Discover nature through a guided trail, scavenger hunt and outdoor games in the local park.',
-    host: 'Nature Neighbours',
-    distance: '1.2 km away',
-  },
-  {
-    id: 'act-4',
-    title: 'Cricket, friends & sunshine',
-    category: 'Sport',
-    suburb: 'Hoppers Crossing',
-    minAge: 7,
-    maxAge: 13,
-    cost: 20,
-    date: '2027-01-05',
-    time: '09:30',
-    description: 'Learn cricket basics and have a go with friendly neighbourhood coaches. All abilities welcome.',
-    host: 'Community Cricket',
-    distance: '1.8 km away',
-  },
-  {
-    id: 'act-5',
-    title: 'Stories come to life',
-    category: 'Reading',
-    suburb: 'Wyndham Vale',
-    minAge: 4,
-    maxAge: 9,
-    cost: 0,
-    date: '2027-01-06',
-    time: '11:00',
-    description: 'Storytelling, dress-ups and creative play for curious young minds. Parents stay and connect.',
-    host: 'Local Learning Collective',
-    distance: '600 m away',
-  },
-  {
-    id: 'act-6',
-    title: 'Move, groove & make friends',
-    category: 'Dance',
-    suburb: 'Tarneit',
-    minAge: 6,
-    maxAge: 15,
-    cost: 25,
-    date: '2027-01-07',
-    time: '10:00',
-    description: 'A joyful introduction to dance with games, music and a mini performance with neighbours.',
-    host: 'Happy Feet Studio',
-    distance: '900 m away',
-  },
-];
+const inferCategory = (evt: ClubEvent): ActivityCategory => {
+  const text = `${evt.title || ''} ${evt.description || ''}`.toLowerCase();
+  if (/(craft|art|paint|clay|draw|make|origami|creative)/.test(text)) return 'Arts';
+  if (/(robot|stem|code|coding|science|lego|tech|math)/.test(text)) return 'STEM';
+  if (/(park|nature|trail|walk|outdoor|garden|picnic|zoo|beach|bush|wildlife)/.test(text)) return 'Outdoors';
+  if (/(sport|cricket|soccer|swim|tennis|run|basketball|footy|skate|bike)/.test(text)) return 'Sport';
+  if (/(book|story|read|library|rhyme|toddler time|author)/.test(text)) return 'Reading';
+  if (/(dance|music|sing|choir|band|concert|theatre|drama)/.test(text)) return 'Dance';
+  return 'Community';
+};
+
+const categoryEmoji = (cat: ActivityCategory): string => {
+  switch (cat) {
+    case 'Arts': return '🎨';
+    case 'STEM': return '🤖';
+    case 'Outdoors': return '🌿';
+    case 'Sport': return '🏏';
+    case 'Reading': return '📚';
+    case 'Dance': return '🎵';
+    default: return '☀️';
+  }
+};
 
 const CategoryArt: React.FC<{ category: string; className?: string }> = ({ category, className = 'h-36 w-full' }) => {
   const styles: Record<string, { bg: string; fill: string; accent: string }> = {
@@ -124,9 +50,10 @@ const CategoryArt: React.FC<{ category: string; className?: string }> = ({ categ
     Sport: { bg: '#faedd2', fill: '#d4a13e', accent: '#f7e0aa' },
     Reading: { bg: '#ede5f0', fill: '#9c81b0', accent: '#dccee3' },
     Dance: { bg: '#f7e1e7', fill: '#c97792', accent: '#f5c6d3' },
+    Community: { bg: '#e4f1e8', fill: '#2f7a5c', accent: '#c2e2d1' },
   };
 
-  const c = styles[category] || styles.Arts;
+  const c = styles[category] || styles.Community;
 
   return (
     <div className={`relative overflow-hidden flex items-center justify-center ${className}`} style={{ backgroundColor: c.bg }}>
@@ -168,7 +95,7 @@ const CategoryArt: React.FC<{ category: string; className?: string }> = ({ categ
             <ellipse cx="222" cy="110" rx="20" ry="15" />
           </g>
         )}
-        {(category === 'Arts' || !['STEM', 'Reading', 'Sport', 'Outdoors', 'Dance'].includes(category)) && (
+        {(category === 'Arts' || category === 'Community' || !['STEM', 'Reading', 'Sport', 'Outdoors', 'Dance'].includes(category)) && (
           <g fill={c.fill}>
             <path d="M130 160 L150 65 L205 80 L185 175 Z" />
             <path d="M210 158 L240 48 L270 57 L240 168 Z" fill="#fff" opacity="0.8" />
@@ -186,41 +113,82 @@ const Home: React.FC = () => {
   const navigate = useNavigate();
 
   const [activeClub, setActiveClub] = useState<BookClub | null>(null);
+  const [featuredClub, setFeaturedClub] = useState<BookClub | null>(null);
+  const [activities, setActivities] = useState<ClubEvent[]>([]);
+  const [activitiesLoading, setActivitiesLoading] = useState<boolean>(true);
   const [libraryBooks, setLibraryBooks] = useState<Book[]>([]);
-  const [lostFoundCount, setLostFoundCount] = useState<number>(2);
-  const [selectedActivity, setSelectedActivity] = useState<PrototypeActivity | null>(null);
+  const [lostFoundCount, setLostFoundCount] = useState<number>(0);
+  const [selectedActivity, setSelectedActivity] = useState<ClubEvent | null>(null);
 
   const loadData = useCallback(async () => {
+    setActivitiesLoading(true);
     try {
-      // 1. Fetch user clubs/neighbourhoods if authenticated
+      // 1. Determine which neighbourhood's activities to showcase
+      let targetClub: BookClub | null = null;
       if (isAuthenticated) {
         try {
           const clubRes = await apiService.getUserClubs();
           const activeList: BookClub[] = (clubRes.items || []).filter((c: any) => c.userStatus === 'active');
           if (activeList.length > 0) {
-            const first = activeList[0];
-            setActiveClub(first);
+            targetClub = activeList[0];
+            setActiveClub(targetClub);
+          } else {
+            setActiveClub(null);
+          }
+        } catch {
+          setActiveClub(null);
+        }
+      } else {
+        setActiveClub(null);
+      }
+
+      // Fall back to the public featured neighbourhood (Wyndham) when user has no active club
+      if (!targetClub) {
+        try {
+          const resolved = await apiService.resolveClubSlug(FEATURED_NEIGHBOURHOOD_SLUG);
+          if (resolved?.clubId) {
+            targetClub = resolved;
+            setFeaturedClub(resolved);
           }
         } catch {
           // ignore
         }
       }
 
-      // 2. Fetch public library items
+      // 2. Fetch real activities for the target neighbourhood
+      if (targetClub?.clubId) {
+        try {
+          const rawEvents = await apiService.listEvents(targetClub.clubId);
+          const list: ClubEvent[] = Array.isArray(rawEvents) ? rawEvents : [];
+          const now = Date.now();
+          const upcoming = list
+            .filter(e => new Date(e.dateTime).getTime() >= now)
+            .sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
+          const chosen = upcoming.length > 0
+            ? upcoming
+            : [...list].sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
+          setActivities(chosen.slice(0, 6));
+        } catch {
+          setActivities([]);
+        }
+      } else {
+        setActivities([]);
+      }
+      setActivitiesLoading(false);
+
+      // 3. Fetch public library items
       try {
         const booksRes = await apiService.listBooksPublic({ limit: 6, bare: true });
         const items = Array.isArray(booksRes.items) ? booksRes.items : [];
         const normalItems = items.filter((b: any) => b.category !== 'lost_found').slice(0, 4);
         const lostItems = items.filter((b: any) => b.category === 'lost_found');
         setLibraryBooks(normalItems);
-        if (lostItems.length > 0) {
-          setLostFoundCount(lostItems.length);
-        }
+        setLostFoundCount(lostItems.length);
       } catch {
         setLibraryBooks([]);
       }
     } catch {
-      // ignore
+      setActivitiesLoading(false);
     }
   }, [isAuthenticated]);
 
@@ -235,6 +203,28 @@ const Home: React.FC = () => {
     } catch {
       return isoOrYmd;
     }
+  };
+
+  const formatTime = (iso: string) => {
+    try {
+      return new Date(iso).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    } catch {
+      return '';
+    }
+  };
+
+  const activitiesPath = activeClub?.slug
+    ? `/neighbourhoods/${activeClub.slug}/activities`
+    : canAccessClubs
+      ? '/activities'
+      : FEATURED_ACTIVITIES_PATH;
+
+  const displayClubName = activeClub?.name || featuredClub?.name || 'Wyndham';
+
+  const openActivityOnPage = (evt: ClubEvent) => {
+    setSelectedActivity(null);
+    const slug = activeClub?.slug || featuredClub?.slug || FEATURED_NEIGHBOURHOOD_SLUG;
+    navigate(`/neighbourhoods/${slug}/activities/${evt.eventId}`);
   };
 
   return (
@@ -254,17 +244,21 @@ const Home: React.FC = () => {
               ⌖ Your Neighbourhood
             </span>
             <div className="text-sm font-semibold text-gray-800">
-              {activeClub ? activeClub.name : 'Wyndham Pilot · Local Neighbourhood'}
+              {displayClubName}
               <span className="ml-2 text-xs font-medium text-gray-400">
-                {isAuthenticated ? (activeClub ? 'Active member' : 'Demo member') : 'Community preview'}
+                {activeClub ? 'Active member' : 'Community preview'}
               </span>
             </div>
           </div>
           <Link
-            to={canAccessClubs ? "/neighbourhoods" : FEATURED_ACTIVITIES_PATH}
+            to={activeClub ? '/neighbourhoods' : isAuthenticated ? '/neighbourhoods/browse' : FEATURED_ACTIVITIES_PATH}
             className="text-xs font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 transition-colors self-start sm:self-auto"
           >
-            {activeClub ? 'Change neighbourhood →' : canAccessClubs ? 'Browse neighbourhoods →' : 'Explore Wyndham activities →'}
+            {activeClub
+              ? 'Change neighbourhood →'
+              : isAuthenticated
+                ? 'Browse neighbourhoods →'
+                : `Explore ${displayClubName} activities →`}
           </Link>
         </div>
 
@@ -285,7 +279,7 @@ const Home: React.FC = () => {
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
-                  to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
+                  to={activitiesPath}
                   className="px-6 py-3 rounded-xl bg-[#175244] hover:bg-[#114035] text-white font-bold text-sm shadow-md transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2"
                 >
                   Explore activities
@@ -305,33 +299,58 @@ const Home: React.FC = () => {
               </div>
             </div>
 
-            {/* Hero Graphic / SVG Art */}
+            {/* Hero Graphic / Upcoming Preview */}
             <div className="p-6 md:p-8 md:col-span-5 flex justify-center items-center">
               <div className="w-full max-w-sm bg-white/70 backdrop-blur-xs rounded-2xl p-4 border border-white/60 shadow-sm">
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2 flex items-center justify-between">
-                  <span>Happening Nearby</span>
-                  <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px]">Today</span>
+                  <span>Happening in {displayClubName}</span>
+                  <span className="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full text-[10px]">Upcoming</span>
                 </div>
-                <div className="space-y-2.5">
-                  {SAMPLE_ACTIVITIES.slice(0, 2).map(act => (
-                    <div
-                      key={act.id}
-                      onClick={() => setSelectedActivity(act)}
-                      className="cursor-pointer bg-white p-3 rounded-xl border border-gray-100 hover:border-emerald-300 transition-all flex items-center gap-3 shadow-2xs group"
+                {activitiesLoading ? (
+                  <div className="space-y-2.5">
+                    <div className="h-16 bg-white/80 rounded-xl animate-pulse" />
+                    <div className="h-16 bg-white/80 rounded-xl animate-pulse" />
+                  </div>
+                ) : activities.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {activities.slice(0, 2).map(act => {
+                      const cat = inferCategory(act);
+                      const goingCount = Object.values(act.rsvps || {}).filter(r => r.status === 'going').length;
+                      return (
+                        <div
+                          key={act.eventId}
+                          onClick={() => setSelectedActivity(act)}
+                          className="cursor-pointer bg-white p-3 rounded-xl border border-gray-100 hover:border-emerald-300 transition-all flex items-center gap-3 shadow-2xs group"
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
+                            {categoryEmoji(cat)}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <h4 className="text-xs font-bold text-gray-900 truncate">{act.title}</h4>
+                            <p className="text-[11px] text-gray-500 truncate">
+                              {formatDate(act.dateTime)} · {formatTime(act.dateTime)}
+                            </p>
+                          </div>
+                          {goingCount > 0 && (
+                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md whitespace-nowrap">
+                              {goingCount} going
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="bg-white p-4 rounded-xl border border-gray-100 text-center">
+                    <p className="text-xs font-semibold text-gray-700">No upcoming activities yet</p>
+                    <Link
+                      to={activitiesPath}
+                      className="mt-2 inline-block text-xs font-bold text-emerald-700 hover:underline"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-emerald-50 flex items-center justify-center text-lg flex-shrink-0 group-hover:scale-105 transition-transform">
-                        {act.category === 'Arts' ? '🎨' : '🤖'}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <h4 className="text-xs font-bold text-gray-900 truncate">{act.title}</h4>
-                        <p className="text-[11px] text-gray-500">{formatDate(act.date)} · Ages {act.minAge}–{act.maxAge}</p>
-                      </div>
-                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">
-                        {act.cost === 0 ? 'Free' : `$${act.cost}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                      View activities →
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -340,7 +359,7 @@ const Home: React.FC = () => {
         {/* Quick Actions Grid (3 cards) */}
         <section className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
           <Link
-            to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
+            to={activitiesPath}
             className="bg-white border border-[#dfe6dc] rounded-2xl p-5 hover:border-emerald-400 hover:shadow-md transition-all group"
           >
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
@@ -397,62 +416,109 @@ const Home: React.FC = () => {
               </h2>
             </div>
             <Link
-              to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
+              to={activitiesPath}
               className="text-sm font-bold text-emerald-700 hover:text-emerald-900 inline-flex items-center gap-1 transition-colors"
             >
               All activities →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {SAMPLE_ACTIVITIES.slice(0, 6).map((act) => (
-              <article
-                key={act.id}
-                className="bg-white border border-[#dfe6dc] rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200 flex flex-col group cursor-pointer"
-                onClick={() => setSelectedActivity(act)}
+          {activitiesLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[1, 2, 3].map(n => (
+                <div key={n} className="bg-white border border-[#dfe6dc] rounded-2xl overflow-hidden h-72 animate-pulse">
+                  <div className="h-36 bg-gray-100" />
+                  <div className="p-5 space-y-3">
+                    <div className="h-3 w-24 bg-gray-100 rounded" />
+                    <div className="h-5 w-48 bg-gray-100 rounded" />
+                    <div className="h-3 w-36 bg-gray-100 rounded" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : activities.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {activities.map((act) => {
+                const cat = inferCategory(act);
+                const goingCount = Object.values(act.rsvps || {}).filter(r => r.status === 'going').length;
+                return (
+                  <article
+                    key={act.eventId}
+                    className="bg-white border border-[#dfe6dc] rounded-2xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200 flex flex-col group cursor-pointer"
+                    onClick={() => setSelectedActivity(act)}
+                  >
+                    <div className="relative">
+                      <CategoryArt category={cat} />
+                      <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-emerald-900 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
+                        {cat}
+                      </span>
+                      {goingCount > 0 && (
+                        <span className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-gray-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
+                          {goingCount} going
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        {act.ageGroups && act.ageGroups.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mb-1.5">
+                            {act.ageGroups.slice(0, 2).map(g => (
+                              <span key={g} className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                {ageGroupLabel(g)}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <h3 className="text-lg font-bold text-gray-900 mt-1 line-clamp-1 group-hover:text-emerald-700 transition-colors">
+                          {act.title}
+                        </h3>
+                        <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-2 font-medium">
+                          <CalendarDaysIcon className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+                          <span>{formatDate(act.dateTime)} · {formatTime(act.dateTime)}</span>
+                        </div>
+                        {act.location && (
+                          <p className="text-xs text-gray-500 mt-1 line-clamp-1 flex items-center gap-1.5">
+                            <MapPinIcon className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+                            <span className="truncate">{act.location}</span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
+                        <span className="text-xs font-semibold text-gray-500 truncate max-w-[55%]">
+                          {act.creatorName ? `By ${act.creatorName}` : displayClubName}
+                        </span>
+                        <button
+                          type="button"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors"
+                        >
+                          View activity ↗
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white border border-[#dfe6dc] rounded-2xl p-8 text-center">
+              <span className="text-3xl mb-2 inline-block">☀️</span>
+              <h3 className="font-bold text-gray-800 text-base">No activities scheduled in {displayClubName} yet</h3>
+              <p className="text-xs text-gray-500 mt-1 max-w-sm mx-auto">
+                {activeClub
+                  ? 'Bring your neighbours together by hosting a local park meetup, workshop, or playdate.'
+                  : 'Explore public neighbourhood activities happening nearby.'}
+              </p>
+              <Link
+                to={activitiesPath}
+                state={activeClub ? { openCreate: true } : undefined}
+                className="mt-4 inline-block px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-bold transition-colors"
               >
-                <div className="relative">
-                  <CategoryArt category={act.category} />
-                  <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-emerald-900 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
-                    {act.category}
-                  </span>
-                  <span className="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-gray-700 text-[11px] font-semibold px-2.5 py-0.5 rounded-full shadow-xs">
-                    {act.distance}
-                  </span>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                      AGES {act.minAge}–{act.maxAge} · {act.suburb}
-                    </div>
-                    <h3 className="text-lg font-bold text-gray-900 mt-1 line-clamp-1 group-hover:text-emerald-700 transition-colors">
-                      {act.title}
-                    </h3>
-                    <div className="flex items-center gap-1.5 text-xs text-gray-500 mt-2 font-medium">
-                      <CalendarDaysIcon className="h-3.5 w-3.5 text-gray-400" />
-                      {formatDate(act.date)} · {act.time}
-                    </div>
-                    <p className="text-xs text-gray-500 mt-1">
-                      By {act.host}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
-                    <span className="text-sm font-black text-gray-900">
-                      {act.cost === 0 ? 'Free' : `$${act.cost} / session`}
-                    </span>
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors"
-                    >
-                      View activity ↗
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                {activeClub ? 'Host an activity' : 'Explore activities'}
+              </Link>
+            </div>
+          )}
         </section>
 
         {/* SECTION 2: COMMUNITY LIBRARY */}
@@ -506,7 +572,7 @@ const Home: React.FC = () => {
               Little things · Big connections
             </span>
             <h3 className="text-xl font-black text-gray-900 mt-0.5">
-              {lostFoundCount} local Lost & Found items
+              {lostFoundCount > 0 ? `${lostFoundCount} local Lost & Found item${lostFoundCount !== 1 ? 's' : ''}` : 'Neighbourhood Lost & Found'}
             </h3>
             <p className="text-xs text-gray-600 mt-1 max-w-md">
               Help a neighbour recover something they love, or report something found in the park or street.
@@ -526,7 +592,7 @@ const Home: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-gray-100 animate-in fade-in zoom-in-95 duration-150">
             <div className="relative">
-              <CategoryArt category={selectedActivity.category} className="h-44 w-full" />
+              <CategoryArt category={inferCategory(selectedActivity)} className="h-44 w-full" />
               <button
                 onClick={() => setSelectedActivity(null)}
                 className="absolute top-3 right-3 bg-white/90 hover:bg-white text-gray-600 p-1.5 rounded-full shadow-md transition-colors"
@@ -535,40 +601,48 @@ const Home: React.FC = () => {
                 <XMarkIcon className="h-5 w-5" />
               </button>
               <span className="absolute bottom-3 left-3 bg-white/95 text-emerald-900 font-bold text-xs px-3 py-1 rounded-full shadow-xs">
-                {selectedActivity.category}
+                {inferCategory(selectedActivity)}
               </span>
             </div>
 
             <div className="p-6">
-              <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-md">
-                  Ages {selectedActivity.minAge}–{selectedActivity.maxAge}
-                </span>
-                <span className="text-xs font-bold bg-gray-100 text-gray-700 px-2.5 py-1 rounded-md">
-                  {selectedActivity.suburb}
-                </span>
-                <span className="text-xs font-bold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-md">
-                  {selectedActivity.cost === 0 ? 'Free' : `$${selectedActivity.cost} / session`}
-                </span>
-              </div>
+              {selectedActivity.ageGroups && selectedActivity.ageGroups.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                  {selectedActivity.ageGroups.map(g => (
+                    <span key={g} className="text-xs font-bold bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-md">
+                      {ageGroupLabel(g)}
+                    </span>
+                  ))}
+                </div>
+              )}
 
               <h2 className="text-2xl font-black text-gray-900 mt-2">
                 {selectedActivity.title}
               </h2>
 
-              <p className="text-sm text-gray-600 mt-3 leading-relaxed">
-                {selectedActivity.description}
-              </p>
+              {selectedActivity.description && (
+                <p className="text-sm text-gray-600 mt-3 leading-relaxed whitespace-pre-line">
+                  <LinkifiedText text={selectedActivity.description} />
+                </p>
+              )}
 
               <div className="bg-gray-50 border border-gray-100 rounded-xl p-4 mt-5 space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-gray-700 font-semibold">
-                  <CalendarDaysIcon className="h-4 w-4 text-emerald-700" />
-                  {formatDate(selectedActivity.date)} · {selectedActivity.time}
+                  <CalendarDaysIcon className="h-4 w-4 text-emerald-700 flex-shrink-0" />
+                  <span>{formatDate(selectedActivity.dateTime)} · {formatTime(selectedActivity.dateTime)}</span>
                 </div>
-                <div className="flex items-center gap-2 text-gray-600">
-                  <MapPinIcon className="h-4 w-4 text-gray-400" />
-                  Hosted by {selectedActivity.host} ({selectedActivity.suburb})
-                </div>
+                {selectedActivity.location && (
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <MapPinIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                    <span>{selectedActivity.location}</span>
+                  </div>
+                )}
+                {selectedActivity.creatorName && (
+                  <div className="flex items-center gap-2 text-gray-600">
+                    <UsersIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                    <span>Organised by {selectedActivity.creatorName}</span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-6 flex items-center justify-end gap-3">
@@ -581,13 +655,10 @@ const Home: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedActivity(null);
-                    navigate(canAccessClubs ? '/activities' : '/neighbourhoods');
-                  }}
+                  onClick={() => openActivityOnPage(selectedActivity)}
                   className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-sm"
                 >
-                  Join activity →
+                  View activity details →
                 </button>
               </div>
             </div>

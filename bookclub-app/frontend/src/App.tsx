@@ -1,9 +1,10 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useParams } from 'react-router-dom';
 import { AuthProvider } from './contexts/AuthContext';
 import { BrandProvider } from './contexts/BrandContext';
 import { NotificationProvider } from './contexts/NotificationContext';
 import { UploadModalProvider, useUploadModal, GENERIC_UPLOAD_CONFIG } from './contexts/UploadModalContext';
+import { FEATURED_ACTIVITIES_PATH } from './config/neighbourhoods';
 import CreateListingModal from './components/CreateListingModal';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -43,10 +44,54 @@ import LostFoundDetails from './pages/LostFoundDetails';
 import MyLostFound from './pages/MyLostFound';
 import { LIBRARY_CONFIGS } from './config/libraryConfig';
 
+function LegacyClubParamRedirect({ to }: { to: (param: string) => string }) {
+  const { clubId, slug } = useParams<{ clubId?: string; slug?: string }>();
+  const param = clubId || slug;
+  if (!param) return <Navigate to="/neighbourhoods" replace />;
+  return <Navigate to={to(param)} replace />;
+}
+
+function NotFoundPage() {
+  return (
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-16">
+      <div className="max-w-md w-full text-center bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
+        <p className="text-5xl mb-3">🗺️</p>
+        <h1 className="text-2xl font-black text-gray-900">Page not found</h1>
+        <p className="text-sm text-gray-500 mt-2">
+          We couldn't find that page. It may have moved or the link may be out of date.
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            to="/"
+            className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 transition-colors"
+          >
+            Go Home
+          </Link>
+          <Link
+            to={FEATURED_ACTIVITIES_PATH}
+            className="px-5 py-2.5 bg-white text-gray-700 border border-gray-300 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-colors"
+          >
+            Explore Activities
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function GlobalUploadModal() {
-  const { isOpen, closeModal } = useUploadModal();
+  const { isOpen, closeModal, notifyCreated } = useUploadModal();
   if (!isOpen) return null;
-  return <CreateListingModal config={GENERIC_UPLOAD_CONFIG} onClose={closeModal} onCreated={() => {}} />;
+  return (
+    <CreateListingModal
+      config={GENERIC_UPLOAD_CONFIG}
+      onClose={closeModal}
+      onCreated={() => {
+        notifyCreated();
+        closeModal();
+      }}
+    />
+  );
 }
 
 function App() {
@@ -219,15 +264,16 @@ function App() {
                 />
                 {/* Public: anyone (even logged out) can browse a public neighbourhood's activities */}
                 <Route path="/neighbourhoods/:slug/activities" element={<ClubEvents />} />
+                <Route path="/neighbourhoods/:slug/activities/:eventId" element={<ClubEvents />} />
 
                 {/* Backward Compatibility Redirects for Clubs & Events */}
                 <Route path="/events" element={<Navigate to="/activities" replace />} />
                 <Route path="/clubs" element={<Navigate to="/neighbourhoods" replace />} />
                 <Route path="/clubs/browse" element={<Navigate to="/neighbourhoods/browse" replace />} />
-                <Route path="/clubs/:clubId/requests" element={<Navigate to="/neighbourhoods" replace />} />
-                <Route path="/clubs/:clubId/members" element={<Navigate to="/neighbourhoods" replace />} />
-                <Route path="/clubs/:slug/explore" element={<Navigate to="/neighbourhoods" replace />} />
-                <Route path="/clubs/:slug/events" element={<Navigate to="/activities" replace />} />
+                <Route path="/clubs/:clubId/requests" element={<LegacyClubParamRedirect to={(id) => `/neighbourhoods/${id}/requests`} />} />
+                <Route path="/clubs/:clubId/members" element={<LegacyClubParamRedirect to={(id) => `/neighbourhoods/${id}/members`} />} />
+                <Route path="/clubs/:slug/explore" element={<LegacyClubParamRedirect to={(s) => `/neighbourhoods/${s}/explore`} />} />
+                <Route path="/clubs/:slug/events" element={<LegacyClubParamRedirect to={(s) => `/neighbourhoods/${s}/activities`} />} />
                 <Route
                   path="/clubs/:clubId/join-qr"
                   element={<ClubJoinQr />}
@@ -259,7 +305,7 @@ function App() {
                 <Route path="/privacy" element={<PrivacyPolicy />} />
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/contact" element={<ContactPage />} />
-                <Route path="*" element={<Navigate to="/login" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             </main>
             <Footer />
