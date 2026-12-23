@@ -188,9 +188,9 @@ function App() {
                 <Route
                   path="/neighbourhoods/browse"
                   element={
-                    <ClubProtectedRoute>
+                    <ProtectedRoute>
                       <BrowseClubs />
-                    </ClubProtectedRoute>
+                    </ProtectedRoute>
                   }
                 />
                 <Route

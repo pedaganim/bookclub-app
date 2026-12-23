@@ -1,16 +1,31 @@
 import React, { useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import SEO from '../components/SEO';
 import { config } from '../config';
 import { createPkcePair } from '../utils/pkce';
 import { useAuth } from '../contexts/AuthContext';
 
+const getSafeReturnPath = (from: unknown): string | null => {
+  let raw = '';
+  if (typeof from === 'string') {
+    raw = from;
+  } else if (from && typeof from === 'object' && 'pathname' in from) {
+    const loc = from as { pathname?: string; search?: string; hash?: string };
+    raw = `${loc.pathname || ''}${loc.search || ''}${loc.hash || ''}`;
+  }
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null;
+  if (raw.startsWith('/login') || raw.startsWith('/auth/callback')) return null;
+  return raw;
+};
+
 const Login: React.FC = () => {
   const [error, setError] = useState('');
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const returnTo = getSafeReturnPath((location.state as { from?: unknown } | null)?.from);
 
   if (isAuthenticated) {
-    return <Navigate to="/my-library" replace />;
+    return <Navigate to={returnTo || '/'} replace />;
   }
 
   return (
@@ -75,9 +90,16 @@ const Login: React.FC = () => {
                   // Store in both sessionStorage and localStorage to handle some mobile browsers
                   // that lose sessionStorage during external redirects
                   sessionStorage.setItem('pkce_code_verifier', code_verifier);
+                  if (returnTo) {
+                    sessionStorage.setItem('postLoginRedirect', returnTo);
+                  }
                   try {
                     localStorage.setItem('pkce_code_verifier', code_verifier);
                     localStorage.setItem('pkce_code_verifier_ts', String(Date.now()));
+                    if (returnTo) {
+                      localStorage.setItem('postLoginRedirect', returnTo);
+                      localStorage.setItem('postLoginRedirect_ts', String(Date.now()));
+                    }
                   } catch (_) {
                     // ignore storage quota issues
                   }

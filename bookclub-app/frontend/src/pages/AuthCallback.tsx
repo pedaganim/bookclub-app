@@ -67,7 +67,7 @@ const AuthCallback: React.FC = () => {
       });
       const profile = await uresp.json();
 
-      // Persist tokens and user
+      // Persist tokens and user (both localStorage and cross-subdomain cookies)
       localStorage.setItem('accessToken', accessToken);
       if (refreshToken) localStorage.setItem('refreshToken', refreshToken);
       localStorage.setItem('idToken', idToken);
@@ -76,13 +76,46 @@ const AuthCallback: React.FC = () => {
         name: profile.name || profile.given_name || profile.email,
         sub: profile.sub,
       };
-      localStorage.setItem('user', JSON.stringify(userObj));
+      const userJson = JSON.stringify(userObj);
+      localStorage.setItem('user', userJson);
+      try {
+        const domain = getBaseDomain();
+        setCookie('accessToken', accessToken, { domain });
+        setCookie('idToken', idToken, { domain });
+        if (refreshToken) setCookie('refreshToken', refreshToken, { domain });
+        setCookie('user', userJson, { domain });
+      } catch (_) {
+        // ignore cookie errors in restricted environments
+      }
 
       setStatus('success');
 
+      // Read any saved post-login return path (sessionStorage primary, localStorage fallback)
+      let savedReturnTo: string | null = null;
+      try {
+        const ssReturn = sessionStorage.getItem('postLoginRedirect');
+        sessionStorage.removeItem('postLoginRedirect');
+        const lsReturn = localStorage.getItem('postLoginRedirect');
+        const lsTs = Number(localStorage.getItem('postLoginRedirect_ts') || '0');
+        localStorage.removeItem('postLoginRedirect');
+        localStorage.removeItem('postLoginRedirect_ts');
+        const candidate = ssReturn || (lsReturn && lsTs && Date.now() - lsTs < 10 * 60 * 1000 ? lsReturn : null);
+        if (
+          candidate &&
+          candidate.startsWith('/') &&
+          !candidate.startsWith('//') &&
+          !candidate.startsWith('/login') &&
+          !candidate.startsWith('/auth/callback')
+        ) {
+          savedReturnTo = candidate;
+        }
+      } catch (_) {
+        // ignore storage errors
+      }
+
       // Restore pending club join intent if the user clicked "Join" before logging in
       const pendingClubId = localStorage.getItem('pendingClubJoin');
-      let redirectTo = '/library';
+      let redirectTo = savedReturnTo || '/';
       if (pendingClubId) {
         localStorage.removeItem('pendingClubJoin');
         try {
@@ -96,7 +129,7 @@ const AuthCallback: React.FC = () => {
         } catch (_) {
           // non-critical — they can still join manually
         }
-        redirectTo = `/clubs/${pendingClubId}/join-qr`;
+        redirectTo = savedReturnTo || `/neighbourhoods/${pendingClubId}/join-qr`;
       }
 
       setMessage('Signed in successfully. Redirecting…');

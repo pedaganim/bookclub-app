@@ -20,6 +20,8 @@ interface AuthContextType {
   isClubMember: boolean;
   /** True if the user can view club/event pages (creator or member). */
   canAccessClubs: boolean;
+  /** True while the initial club membership check is still in flight for a signed-in user. */
+  clubMembershipLoading: boolean;
   /** Refresh the membership flag (e.g., after joining/leaving a club). */
   refreshClubMembership: () => Promise<void>;
 }
@@ -42,6 +44,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isClubMember, setIsClubMember] = useState(false);
+  const [clubMembershipChecked, setClubMembershipChecked] = useState(false);
   const { addNotification } = useNotification();
 
   const logout = () => {
@@ -59,6 +62,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     
     setUser(null);
     setIsClubMember(false);
+    setClubMembershipChecked(false);
   };
 
   const logoutWithSessionExpired = useCallback(() => {
@@ -202,6 +206,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const refreshClubMembership = useCallback(async () => {
     if (!user) {
       setIsClubMember(false);
+      setClubMembershipChecked(true);
       return;
     }
     try {
@@ -210,19 +215,24 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setIsClubMember(clubs.length > 0);
     } catch (_e) {
       // Non-fatal: keep previous flag on transient errors
+    } finally {
+      setClubMembershipChecked(true);
     }
   }, [user]);
 
   // Refresh club membership whenever the authenticated user changes
   useEffect(() => {
     if (user) {
+      setClubMembershipChecked(false);
       refreshClubMembership();
     } else {
       setIsClubMember(false);
+      setClubMembershipChecked(true);
     }
   }, [user, refreshClubMembership]);
 
   const canAccessClubs = hasClubAccess || isClubMember;
+  const clubMembershipLoading = !!user && !hasClubAccess && !clubMembershipChecked;
 
   const value: AuthContextType = {
     user,
@@ -235,6 +245,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     hasClubAccess,
     isClubMember,
     canAccessClubs,
+    clubMembershipLoading,
     refreshClubMembership,
   };
 
