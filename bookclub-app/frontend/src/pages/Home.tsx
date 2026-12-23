@@ -223,7 +223,8 @@ const Home: React.FC = () => {
 
   const openActivityOnPage = (evt: ClubEvent) => {
     setSelectedActivity(null);
-    navigate(activitiesPath, { state: { selectedEventId: evt.eventId } });
+    const slug = activeClub?.slug || featuredClub?.slug || FEATURED_NEIGHBOURHOOD_SLUG;
+    navigate(`/neighbourhoods/${slug}/activities/${evt.eventId}`);
   };
 
   return (

@@ -139,8 +139,8 @@ const ClubJoinQr: React.FC = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <SEO 
-        title={club ? `Join ${club.name}` : 'Join Book Club'}
-        description="Scan code to send a join request and join this community book club."
+        title={club ? `Join ${club.name}` : 'Join Neighbourhood'}
+        description="Send a join request to connect with this local TownWink neighbourhood."
       />
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center mb-6">
@@ -158,10 +158,10 @@ const ClubJoinQr: React.FC = () => {
           {/* Main Welcome Message */}
           <div className="text-center mb-6">
             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold bg-indigo-150 text-indigo-700 uppercase tracking-widest mb-3">
-              Book Club Invitation
+              Neighbourhood Invitation
             </span>
             <h2 className="text-3xl font-black text-indigo-950 leading-tight">
-              {club ? club.name : 'Join Our Club'}
+              {club ? club.name : 'Join Our Neighbourhood'}
             </h2>
             {club?.description && (
               <p className="text-sm text-gray-500 mt-2 line-clamp-3">
@@ -191,7 +191,7 @@ const ClubJoinQr: React.FC = () => {
             {!isAuthenticated && (
               <div className="text-center">
                 <p className="text-sm text-gray-600 mb-6">
-                  You have been invited to join this library club. Please sign in to request membership access.
+                  You have been invited to join this neighbourhood. Please sign in to request membership access.
                 </p>
                 <button
                   onClick={handleSignInToJoin}
@@ -252,7 +252,7 @@ const ClubJoinQr: React.FC = () => {
                   <LockClosedIcon className="w-6 h-6" />
                 </div>
                 <p className="text-sm text-gray-600 mb-6">
-                  Join requests must be reviewed and approved by the club administrator before you can view available books and shared items.
+                  Join requests must be reviewed and approved by the neighbourhood administrator before you can RSVP to activities or borrow shared items.
                 </p>
                 <button
                   onClick={handleRequestJoin}

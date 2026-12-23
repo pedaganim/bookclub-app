@@ -146,9 +146,7 @@ describe('Home Page', () => {
     fireEvent.click(viewBtn);
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/neighbourhoods/willow-park/activities', {
-        state: { selectedEventId: 'evt-1' },
-      });
+      expect(mockNavigate).toHaveBeenCalledWith('/neighbourhoods/willow-park/activities/evt-1');
     });
   });
 });

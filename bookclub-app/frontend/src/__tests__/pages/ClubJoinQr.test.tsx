@@ -57,7 +57,7 @@ describe('ClubJoinQr landing page', () => {
     );
 
     expect(screen.getByText('Sign In with Google to Join')).toBeInTheDocument();
-    expect(screen.getByText('You have been invited to join this library club. Please sign in to request membership access.')).toBeInTheDocument();
+    expect(screen.getByText('You have been invited to join this neighbourhood. Please sign in to request membership access.')).toBeInTheDocument();
 
     // Verify localStorage behavior when clicking sign in
     const setItemSpy = jest.spyOn(Storage.prototype, 'setItem');

@@ -18,11 +18,12 @@ import {
   PaperAirplaneIcon,
   ArrowLeftIcon,
   ArrowPathIcon,
-  MapPinIcon
+  MapPinIcon,
+  ShareIcon
 } from '@heroicons/react/24/outline';
 
 const ClubEvents: React.FC = () => {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug, eventId: urlEventId } = useParams<{ slug: string; eventId?: string }>();
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, user, loading: authLoading, refreshClubMembership } = useAuth();
@@ -32,7 +33,8 @@ const ClubEvents: React.FC = () => {
   // Public club info from the slug lookup; used for logged-out visitors.
   const [resolvedClub, setResolvedClub] = useState<BookClub | null>(null);
   const [events, setEvents] = useState<ClubEvent[]>([]);
-  const [selectedEventId, setSelectedEventId] = useState<string | null>(null);
+  const [selectedEventId, setSelectedEventId] = useState<string | null>(urlEventId || null);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [joiningNeighbourhood, setJoiningNeighbourhood] = useState(false);
   const [joinRequested, setJoinRequested] = useState(false);
   
@@ -209,11 +211,14 @@ const ClubEvents: React.FC = () => {
       ]);
       setClub(clubData);
       setEvents(eventsData);
-      // Pre-select an activity if navigated here from Home, otherwise show the grid
+      // Pre-select an activity from URL param or router state, otherwise show the grid
       const navState = location.state as { selectedEventId?: string; openCreate?: boolean } | null;
-      if (navState?.selectedEventId && eventsData.some(e => e.eventId === navState.selectedEventId)) {
-        setSelectedEventId(navState.selectedEventId);
-        navigate(location.pathname, { replace: true, state: null });
+      const targetEventId = urlEventId || navState?.selectedEventId;
+      if (targetEventId && eventsData.some(e => e.eventId === targetEventId)) {
+        setSelectedEventId(targetEventId);
+        if (navState?.selectedEventId && !urlEventId) {
+          navigate(location.pathname, { replace: true, state: null });
+        }
       } else {
         setSelectedEventId(null);
       }
@@ -228,7 +233,44 @@ const ClubEvents: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [clubId, authLoading, isAuthenticated, resolvedClub]);
+  }, [clubId, authLoading, isAuthenticated, resolvedClub, urlEventId]);
+
+  useEffect(() => {
+    setSelectedEventId(urlEventId || null);
+    setCopiedLink(false);
+  }, [urlEventId]);
+
+  const openEvent = useCallback((eventId: string) => {
+    setSelectedEventId(eventId);
+    setActionError('');
+    setReminderStatus(null);
+    setCopiedLink(false);
+    const activeSlug = club?.slug || slug;
+    if (activeSlug) {
+      navigate(`/neighbourhoods/${activeSlug}/activities/${eventId}`);
+    }
+  }, [club?.slug, slug, navigate]);
+
+  const closeEvent = useCallback(() => {
+    setSelectedEventId(null);
+    setActionError('');
+    setReminderStatus(null);
+    setCopiedLink(false);
+    const activeSlug = club?.slug || slug;
+    if (activeSlug) {
+      navigate(`/neighbourhoods/${activeSlug}/activities`);
+    }
+  }, [club?.slug, slug, navigate]);
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   useEffect(() => {
     if (clubId) {
@@ -881,11 +923,7 @@ const ClubEvents: React.FC = () => {
                   return (
                     <div
                       key={evt.eventId}
-                      onClick={() => {
-                        setSelectedEventId(evt.eventId);
-                        setActionError('');
-                        setReminderStatus(null);
-                      }}
+                      onClick={() => openEvent(evt.eventId)}
                       className="bg-white border border-gray-200 rounded-lg p-5 hover:shadow-md hover:border-indigo-300 transition-all duration-205 cursor-pointer flex flex-col justify-between text-left group animate-fadeIn"
                     >
                       <div>
@@ -1104,18 +1142,22 @@ const ClubEvents: React.FC = () => {
         ) : selectedEvent ? (
           // Selected Gathering Details Page view
           <div className="space-y-4">
-            {/* Back Button */}
-            <div className="text-left">
+            {/* Back & Share Bar */}
+            <div className="flex items-center justify-between gap-4">
               <button
-                onClick={() => {
-                  setSelectedEventId(null);
-                  setActionError('');
-                  setReminderStatus(null);
-                }}
+                onClick={closeEvent}
                 className="inline-flex items-center gap-2 text-xs font-bold text-indigo-650 hover:text-indigo-800 uppercase tracking-wider mb-2 group"
               >
                 <ArrowLeftIcon className="h-3.5 w-3.5 transform group-hover:-translate-x-1 transition-transform" />
                 Back to All Activities
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyShareLink}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition-colors mb-2 shadow-2xs"
+              >
+                <ShareIcon className="h-3.5 w-3.5 text-indigo-600" />
+                {copiedLink ? 'Link copied!' : 'Share link'}
               </button>
             </div>
             

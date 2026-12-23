@@ -85,14 +85,14 @@ const LostFoundHub: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <SEO title="Lost & Found — Community Library" description="Report and reclaim lost items within your club." />
+      <SEO title="Lost & Found — TownWink" description="Report and reclaim lost items within your neighbourhood." />
 
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase italic">🧾 Lost & Found</h1>
-              <p className="text-sm text-gray-500 mt-1 font-medium">Items found within your club — help return them to their owners</p>
+              <p className="text-sm text-gray-500 mt-1 font-medium">Items found within your neighbourhood — help return them to their owners</p>
             </div>
             {isAuthenticated && selectedClubId && !noClubs && (
               <div className="flex items-center gap-3">

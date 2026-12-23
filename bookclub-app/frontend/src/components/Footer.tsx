@@ -13,7 +13,7 @@ const Footer: React.FC = () => {
               className="h-6 w-auto opacity-50 grayscale"
             />
             <span className="text-sm text-gray-400 font-medium">
-              &copy; {new Date().getFullYear()} Community Library
+              &copy; {new Date().getFullYear()} TownWink
             </span>
           </div>
           
