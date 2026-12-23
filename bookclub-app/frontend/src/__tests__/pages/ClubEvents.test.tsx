@@ -8,12 +8,14 @@ import { BrandProvider } from '../../contexts/BrandContext';
 
 const mockNavigate = jest.fn();
 let mockParams = { slug: 'club-fiction-001' };
+let mockLocation: { pathname: string; state: any } = { pathname: '/neighbourhoods/club-fiction-001/activities', state: null };
 const mockUseAuth = jest.fn();
 
 // Mock react-router-dom
 jest.mock('react-router-dom', () => ({
   useParams: () => mockParams,
   useNavigate: () => mockNavigate,
+  useLocation: () => mockLocation,
 }), { virtual: true });
 
 // Mock AuthContext

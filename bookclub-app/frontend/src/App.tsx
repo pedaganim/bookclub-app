@@ -44,9 +44,18 @@ import MyLostFound from './pages/MyLostFound';
 import { LIBRARY_CONFIGS } from './config/libraryConfig';
 
 function GlobalUploadModal() {
-  const { isOpen, closeModal } = useUploadModal();
+  const { isOpen, closeModal, notifyCreated } = useUploadModal();
   if (!isOpen) return null;
-  return <CreateListingModal config={GENERIC_UPLOAD_CONFIG} onClose={closeModal} onCreated={() => {}} />;
+  return (
+    <CreateListingModal
+      config={GENERIC_UPLOAD_CONFIG}
+      onClose={closeModal}
+      onCreated={() => {
+        notifyCreated();
+        closeModal();
+      }}
+    />
+  );
 }
 
 function App() {

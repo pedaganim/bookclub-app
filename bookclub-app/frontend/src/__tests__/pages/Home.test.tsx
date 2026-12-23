@@ -9,7 +9,7 @@ const mockNavigate = jest.fn();
 
 jest.mock('react-router-dom', () => ({
   useNavigate: () => mockNavigate,
-  Link: ({ children }: any) => <a>{children}</a>,
+  Link: ({ children, to }: any) => <a href={to}>{children}</a>,
 }), { virtual: true });
 
 jest.mock('../../contexts/AuthContext', () => ({
@@ -23,6 +23,7 @@ jest.mock('../../contexts/AuthContext', () => ({
 jest.mock('../../services/api', () => ({
   apiService: {
     getUserClubs: jest.fn(),
+    resolveClubSlug: jest.fn(),
     listEvents: jest.fn(),
     listBooksPublic: jest.fn(),
   },
@@ -38,7 +39,10 @@ const TestWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </NotificationProvider>
 );
 
-describe('Home Page (Prototype Redesign)', () => {
+describe('Home Page', () => {
+  const futureIso1 = new Date(Date.now() + 2 * 86400000).toISOString();
+  const futureIso2 = new Date(Date.now() + 4 * 86400000).toISOString();
+
   beforeEach(() => {
     jest.clearAllMocks();
     (apiService.getUserClubs as jest.Mock).mockResolvedValue({
@@ -51,7 +55,34 @@ describe('Home Page (Prototype Redesign)', () => {
         },
       ],
     });
-    (apiService.listEvents as jest.Mock).mockResolvedValue([]);
+    (apiService.resolveClubSlug as jest.Mock).mockResolvedValue({
+      clubId: 'club-wyndham',
+      name: 'Wyndham',
+      slug: 'wyndham',
+    });
+    (apiService.listEvents as jest.Mock).mockResolvedValue([
+      {
+        eventId: 'evt-1',
+        clubId: 'club-1',
+        title: 'Wyndham Lego Club',
+        description: 'Build cool creations together.',
+        location: 'Werribee Library',
+        dateTime: futureIso1,
+        ageGroups: ['kids'],
+        rsvps: { 'u-1': { name: 'Test User', status: 'going', updatedAt: futureIso1 } },
+        creatorName: 'Sarah',
+      },
+      {
+        eventId: 'evt-2',
+        clubId: 'club-1',
+        title: 'Point Cook Park Walk',
+        description: 'Morning nature trail walk for families.',
+        location: 'Point Cook Coastal Park',
+        dateTime: futureIso2,
+        ageGroups: ['all-ages'],
+        rsvps: {},
+      },
+    ]);
     (apiService.listBooksPublic as jest.Mock).mockResolvedValue({
       items: [
         {
@@ -72,7 +103,7 @@ describe('Home Page (Prototype Redesign)', () => {
     );
 
     // Verify Active Neighbourhood
-    expect(await screen.findByText('Willow Park Neighbourhood')).toBeInTheDocument();
+    expect((await screen.findAllByText('Willow Park Neighbourhood')).length).toBeGreaterThanOrEqual(1);
 
     // Verify Hero title and primary CTA
     expect(screen.getByText(/Your neighbourhood\./i)).toBeInTheDocument();
@@ -86,38 +117,38 @@ describe('Home Page (Prototype Redesign)', () => {
     expect(screen.getByText('Find something familiar')).toBeInTheDocument();
   });
 
-  it('renders Section 1 (Happening in your neighbourhood) with activity cards before library', async () => {
+  it('fetches and renders real upcoming activities from the active neighbourhood', async () => {
     render(
       <TestWrapper>
         <Home />
       </TestWrapper>
     );
 
-    // Heading for Activities section
     expect(await screen.findByText('Happening in your neighbourhood')).toBeInTheDocument();
     expect(screen.getByText('All activities →')).toBeInTheDocument();
 
-    // Check sample activity cards
-    const matches1 = screen.getAllByText('Creative little makers');
-    expect(matches1.length).toBeGreaterThanOrEqual(1);
-
-    const matches2 = screen.getAllByText('Build a robot, change the world');
-    expect(matches2.length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText('Wyndham Lego Club')).length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText('Point Cook Park Walk')).length).toBeGreaterThanOrEqual(1);
+    expect(apiService.listEvents).toHaveBeenCalledWith('club-1');
   });
 
-  it('opens activity modal when an activity card is clicked', async () => {
+  it('opens activity modal and navigates directly to the selected activity', async () => {
     render(
       <TestWrapper>
         <Home />
       </TestWrapper>
     );
 
-    const matches = await screen.findAllByText('Creative little makers');
+    const matches = await screen.findAllByText('Wyndham Lego Club');
     fireEvent.click(matches[0]);
 
-    // Modal opens showing activity details
+    const viewBtn = await screen.findByText('View activity details →');
+    fireEvent.click(viewBtn);
+
     await waitFor(() => {
-      expect(screen.getByText('Join activity →')).toBeInTheDocument();
+      expect(mockNavigate).toHaveBeenCalledWith('/neighbourhoods/willow-park/activities', {
+        state: { selectedEventId: 'evt-1' },
+      });
     });
   });
 });

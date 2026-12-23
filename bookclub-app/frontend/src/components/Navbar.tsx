@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useUploadModal } from '../contexts/UploadModalContext';
 import { apiService } from '../services/api';
-import { config } from '../config';
+import { FEATURED_ACTIVITIES_PATH } from '../config/neighbourhoods';
 
 import MobileTabBar from './MobileTabBar';
 
@@ -132,18 +132,16 @@ const Navbar: React.FC = () => {
                 Home
               </Link>
 
-              {canAccessClubs && (
-                <Link
-                  to="/activities"
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                    isActivitiesActive
-                      ? 'text-indigo-700 bg-indigo-50 font-semibold'
-                      : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
-                  }`}
-                >
-                  Activities
-                </Link>
-              )}
+              <Link
+                to={canAccessClubs ? "/activities" : FEATURED_ACTIVITIES_PATH}
+                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  isActivitiesActive
+                    ? 'text-indigo-700 bg-indigo-50 font-semibold'
+                    : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
+                }`}
+              >
+                Activities
+              </Link>
 
               <Link
                 to="/library"
@@ -178,9 +176,9 @@ const Navbar: React.FC = () => {
                 </Link>
               )}
 
-              {canAccessClubs && (
+              {isAuthenticated && (
                 <Link
-                  to="/neighbourhoods"
+                  to={canAccessClubs ? "/neighbourhoods" : "/neighbourhoods/browse"}
                   className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                     isNeighbourhoodsActive ? 'text-indigo-700 bg-indigo-50 font-semibold' : 'text-gray-700 hover:text-gray-900 hover:bg-gray-50'
                   }`}
@@ -213,6 +211,7 @@ const Navbar: React.FC = () => {
                         {canAccessClubs && (
                           <Link
                             to="/activities"
+                            state={{ openCreate: true }}
                             onClick={() => setCreateMenuOpen(false)}
                             className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
                           >
@@ -238,6 +237,7 @@ const Navbar: React.FC = () => {
                         </button>
                         <Link
                           to="/library/lost-found"
+                          state={{ openPost: true }}
                           onClick={() => setCreateMenuOpen(false)}
                           className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-700 transition-colors"
                         >
@@ -322,12 +322,13 @@ const Navbar: React.FC = () => {
               ) : (
                 <>
                   <Link to="/contact" className="text-sm font-medium text-gray-500 hover:text-gray-700 px-3 py-2 rounded-md hover:bg-gray-50 transition-colors">Contact Us</Link>
-                  <a
-                    href={`${config.apiBaseUrl.replace('api.', '')}/login`}
+                  <Link
+                    to="/login"
+                    state={{ from: location }}
                     className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors shadow-sm"
                   >
                     Sign In
-                  </a>
+                  </Link>
                 </>
               )}
             </div>
@@ -372,12 +373,13 @@ const Navbar: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <a 
-                  href={`${config.apiBaseUrl.replace('api.', '')}/login`}
+                <Link
+                  to="/login"
+                  state={{ from: location }}
                   className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors shadow-sm"
                 >
                   Sign In
-                </a>
+                </Link>
               )}
             </div>
           </div>

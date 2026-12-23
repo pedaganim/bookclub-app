@@ -20,7 +20,7 @@ const FILTER_CHIPS = [
 const MyLibraryHub: React.FC = () => {
   const { user } = useAuth();
   const { addNotification } = useNotification();
-  const { openModal } = useUploadModal();
+  const { openModal, createdVersion } = useUploadModal();
   const navigate = useNavigate();
   const [activeFilter, setActiveFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -46,7 +46,7 @@ const MyLibraryHub: React.FC = () => {
     }
   }, [user]);
 
-  useEffect(() => { fetchItems(); }, [fetchItems]);
+  useEffect(() => { fetchItems(); }, [fetchItems, createdVersion]);
 
   const handleDelete = async (id: string) => {
     try {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { LostFoundItem, LostFoundStatus } from '../types';
@@ -24,6 +24,7 @@ interface UserClub { clubId: string; name: string; userStatus: string; }
 const LostFoundHub: React.FC = () => {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [userClubs, setUserClubs] = useState<UserClub[]>([]);
   const [selectedClubId, setSelectedClubId] = useState('');
@@ -70,6 +71,14 @@ const LostFoundHub: React.FC = () => {
   }, [selectedClubId, activeStatus, search]);
 
   useEffect(() => { fetchItems(); }, [fetchItems]);
+
+  useEffect(() => {
+    const state = location.state as { openPost?: boolean } | null;
+    if (state?.openPost && isAuthenticated && selectedClubId) {
+      setShowPost(true);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, isAuthenticated, selectedClubId, navigate]);
 
   const selectedClub = userClubs.find(c => c.clubId === selectedClubId);
   const noClubs = isAuthenticated && !clubsLoading && userClubs.length === 0;

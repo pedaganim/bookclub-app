@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { apiService } from '../services/api';
 import { AgeGroup, BookClub, ClubEvent, RecurrencePattern } from '../types';
@@ -24,6 +24,7 @@ import {
 const ClubEvents: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { isAuthenticated, user, loading: authLoading, refreshClubMembership } = useAuth();
   
   const [clubId, setClubId] = useState<string | null>(null);
@@ -176,7 +177,7 @@ const ClubEvents: React.FC = () => {
         // If there's no slug in the URL, redirect to the first active neighbourhood
         if (!slug) {
           if (active.length > 0) {
-            navigate(`/neighbourhoods/${active[0].slug}/activities`, { replace: true });
+            navigate(`/neighbourhoods/${active[0].slug}/activities`, { replace: true, state: location.state });
           } else {
             setLoading(false);
           }
@@ -208,8 +209,18 @@ const ClubEvents: React.FC = () => {
       ]);
       setClub(clubData);
       setEvents(eventsData);
-      // Keep selectedEventId null by default so user sees the grid of all upcoming gatherings
-      setSelectedEventId(null);
+      // Pre-select an activity if navigated here from Home, otherwise show the grid
+      const navState = location.state as { selectedEventId?: string; openCreate?: boolean } | null;
+      if (navState?.selectedEventId && eventsData.some(e => e.eventId === navState.selectedEventId)) {
+        setSelectedEventId(navState.selectedEventId);
+        navigate(location.pathname, { replace: true, state: null });
+      } else {
+        setSelectedEventId(null);
+      }
+      if (navState?.openCreate && isAuthenticated && (clubData.isMember || (user?.userId && clubData.createdBy === user.userId))) {
+        setShowCreateModal(true);
+        navigate(location.pathname, { replace: true, state: null });
+      }
       setSelectedCalDate(null);
       setEditingEvent(null);
     } catch (e: any) {
