@@ -7,4 +7,4 @@ manage_dns           = true
 enable_api_mapping   = true
 book_covers_bucket_name = "townwink-india-book-covers"
 create_certificate   = false
-existing_certificate_arn = "arn:aws:acm:us-east-1:967438331002:certificate/02b0c8a8-eb5f-4289-81f8-0d2b575795a5"
+existing_certificate_arn = "arn:aws:acm:us-east-1:967438331002:certificate/a8444a90-d2cb-4df6-9fc9-cb35883117a1"

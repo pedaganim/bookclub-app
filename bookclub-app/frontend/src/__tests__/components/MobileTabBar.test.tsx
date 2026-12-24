@@ -45,15 +45,17 @@ describe('MobileTabBar', () => {
       canAccessClubs: false,
     });
 
-    const { container } = render(<MobileTabBar />);
+    render(<MobileTabBar />);
 
-    expect(container.querySelector('.grid-cols-4')).toBeInTheDocument();
-    const activitiesLink = screen.getByText('Activities').closest('a');
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(4);
+    const activitiesLink = screen.getByRole('link', { name: 'Activities' });
     expect(activitiesLink).toHaveAttribute('href', FEATURED_ACTIVITIES_PATH);
-    expect(activitiesLink?.className).toContain('text-indigo-700');
-    expect(screen.getByText('Home')).toBeInTheDocument();
-    expect(screen.getByText('Library')).toBeInTheDocument();
-    expect(screen.getByText('Lost & Found')).toBeInTheDocument();
+    expect(activitiesLink).toHaveClass('text-indigo-700');
+    expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Library' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Lost & Found' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument();
   });
 
   it('renders a 5-column bar for signed-in users and opens the Create quick-sheet', () => {
@@ -63,9 +65,9 @@ describe('MobileTabBar', () => {
       canAccessClubs: true,
     });
 
-    const { container } = render(<MobileTabBar />);
+    render(<MobileTabBar />);
 
-    expect(container.querySelector('.grid-cols-5')).toBeInTheDocument();
+    expect(screen.getAllByRole('link')).toHaveLength(4);
     const createBtn = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(createBtn);
 
