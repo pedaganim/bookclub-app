@@ -103,7 +103,15 @@ jobs:
 
       - name: 📤 Upload to S3
         run: |
-          aws s3 sync bookclub-app/frontend/build s3://townwink-india-frontend --delete
+          aws s3 sync bookclub-app/frontend/build s3://townwink-india-frontend --delete --exclude ".seo-routes.txt"
+          if [ -f bookclub-app/frontend/build/.seo-routes.txt ]; then
+            while IFS= read -r route; do
+              [ -z "$route" ] && continue
+              aws s3 cp "bookclub-app/frontend/build/$route/index.html" "s3://townwink-india-frontend/$route" \
+                --content-type "text/html; charset=utf-8" \
+                --cache-control "no-cache"
+            done < bookclub-app/frontend/build/.seo-routes.txt
+          fi
 
       - name: 🧹 Invalidate CloudFront Cache
         run: |
