@@ -918,7 +918,7 @@ const ClubEvents: React.FC = () => {
               )}
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
                 {visibleEvents.map((evt) => {
-                  const attendingCount = Object.values(evt.rsvps || {}).filter(r => r.status === 'going').length;
+                  const attendingCount = Object.values(evt.rsvps || {}).filter(r => r?.status === 'going').length;
                   const volunteerCount = Object.values(evt.volunteers || {}).length;
                   return (
                     <div
@@ -1288,10 +1288,10 @@ const ClubEvents: React.FC = () => {
                       </h4>
                       <div className="flex gap-3 text-xs font-bold uppercase tracking-wider text-gray-400">
                         <span>
-                          Going: <strong className="text-indigo-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'going').length}</strong>
+                          Going: <strong className="text-indigo-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length}</strong>
                         </span>
                         <span>
-                          Interested: <strong className="text-purple-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'interested').length}</strong>
+                          Interested: <strong className="text-purple-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length}</strong>
                         </span>
                       </div>
                     </div>
@@ -1474,7 +1474,7 @@ const ClubEvents: React.FC = () => {
                                 // Filter out members who are already organizers
                                 const isAlreadyOrg = member.userId === selectedEvent.createdBy || 
                                                      !!(selectedEvent.organizers && selectedEvent.organizers[member.userId]);
-                                return !isAlreadyOrg && member.status === 'active';
+                                return !isAlreadyOrg && member?.status === 'active';
                               })
                               .map(member => (
                                 <option key={member.userId} value={`${member.userId}|${member.name || 'Anonymous'}`}>
@@ -1506,15 +1506,15 @@ const ClubEvents: React.FC = () => {
                         <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-650 border-b border-indigo-100 pb-1.5 flex items-center justify-between">
                           <span>Going</span>
                           <span className="bg-indigo-50 px-2 py-0.5 rounded-full text-indigo-700 font-black text-[10px]">
-                            {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'going').length}
+                            {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length}
                           </span>
                         </h4>
                         <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                          {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'going').length === 0 ? (
+                          {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length === 0 ? (
                             <li className="text-xs text-gray-400 italic">No one yet</li>
                           ) : (
                             Object.entries(selectedEvent.rsvps || {})
-                              .filter(([_, r]) => r.status === 'going')
+                              .filter(([_, r]) => r?.status === 'going')
                               .map(([uid, r]) => (
                                 <li key={uid} className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded">
                                   <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-700 uppercase">
@@ -1532,15 +1532,15 @@ const ClubEvents: React.FC = () => {
                         <h4 className="text-xs font-bold uppercase tracking-wider text-purple-600 border-b border-purple-100 pb-1.5 flex items-center justify-between">
                           <span>Interested</span>
                           <span className="bg-purple-50 px-2 py-0.5 rounded-full text-purple-700 font-black text-[10px]">
-                            {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'interested').length}
+                            {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length}
                           </span>
                         </h4>
                         <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                          {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'interested').length === 0 ? (
+                          {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length === 0 ? (
                             <li className="text-xs text-gray-400 italic">No one yet</li>
                           ) : (
                             Object.entries(selectedEvent.rsvps || {})
-                              .filter(([_, r]) => r.status === 'interested')
+                              .filter(([_, r]) => r?.status === 'interested')
                               .map(([uid, r]) => (
                                 <li key={uid} className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded">
                                   <div className="h-6 w-6 rounded-full bg-purple-100 flex items-center justify-center text-[10px] font-bold text-purple-700 uppercase">
@@ -1558,15 +1558,15 @@ const ClubEvents: React.FC = () => {
                         <h4 className="text-xs font-bold uppercase tracking-wider text-gray-500 border-b border-gray-200 pb-1.5 flex items-center justify-between">
                           <span>Not Going</span>
                           <span className="bg-gray-100 px-2 py-0.5 rounded-full text-gray-600 font-black text-[10px]">
-                            {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'not_going').length}
+                            {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'not_going').length}
                           </span>
                         </h4>
                         <ul className="space-y-2 max-h-60 overflow-y-auto pr-1">
-                          {Object.values(selectedEvent.rsvps || {}).filter(r => r.status === 'not_going').length === 0 ? (
+                          {Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'not_going').length === 0 ? (
                             <li className="text-xs text-gray-400 italic">No one yet</li>
                           ) : (
                             Object.entries(selectedEvent.rsvps || {})
-                              .filter(([_, r]) => r.status === 'not_going')
+                              .filter(([_, r]) => r?.status === 'not_going')
                               .map(([uid, r]) => (
                                 <li key={uid} className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded">
                                   <div className="h-6 w-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-700 uppercase">

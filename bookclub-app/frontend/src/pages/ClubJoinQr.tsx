@@ -81,14 +81,15 @@ const ClubJoinQr: React.FC = () => {
       setSubmitting(true);
       const res = await apiService.requestClubJoin(clubId);
       
+      const status = (res?.status || 'pending') as 'pending' | 'active';
       // Update state to match request status
       setClub(prev => prev ? { 
         ...prev, 
-        userStatus: res.status as 'pending' | 'active',
-        isMember: res.status === 'active'
+        userStatus: status,
+        isMember: status === 'active'
       } : prev);
 
-      if (res.status === 'active') {
+      if (status === 'active') {
         addNotification('success', `Welcome! You are now a member of ${club?.name}`);
       } else {
         addNotification('success', 'Join request submitted! The club admin has been notified.');
