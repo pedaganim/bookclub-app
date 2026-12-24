@@ -315,7 +315,7 @@ const Home: React.FC = () => {
                   <div className="space-y-2.5">
                     {activities.slice(0, 2).map(act => {
                       const cat = inferCategory(act);
-                      const goingCount = Object.values(act.rsvps || {}).filter(r => r.status === 'going').length;
+                      const goingCount = Object.values(act.rsvps || {}).filter(r => r?.status === 'going').length;
                       return (
                         <div
                           key={act.eventId}
@@ -440,7 +440,7 @@ const Home: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {activities.map((act) => {
                 const cat = inferCategory(act);
-                const goingCount = Object.values(act.rsvps || {}).filter(r => r.status === 'going').length;
+                const goingCount = Object.values(act.rsvps || {}).filter(r => r?.status === 'going').length;
                 return (
                   <article
                     key={act.eventId}

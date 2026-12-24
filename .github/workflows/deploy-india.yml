@@ -54,6 +54,8 @@ jobs:
         working-directory: bookclub-app/backend
         env:
           DEPLOY_TARGET: india
+          DOCKER_BUILDKIT: 0
+          BUILDX_NO_DEFAULT_ATTESTATIONS: 1
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           COGNITO_USER_POOL_ID: ${{ vars.COGNITO_USER_POOL_ID || secrets.COGNITO_USER_POOL_ID }}
