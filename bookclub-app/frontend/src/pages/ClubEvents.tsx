@@ -94,8 +94,10 @@ const ClubEvents: React.FC = () => {
   // Set calendar month to next event's month when club changes
   useEffect(() => {
     if (events.length > 0) {
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
       const dates = events.map(e => new Date(e.dateTime)).sort((a, b) => a.getTime() - b.getTime());
-      const nextEvent = dates.find(d => d.getTime() >= Date.now()) || dates[0];
+      const nextEvent = dates.find(d => d.getTime() >= startOfToday.getTime()) || dates[0];
       setCalDate(new Date(nextEvent));
     } else {
       setCalDate(new Date());
@@ -1065,9 +1067,7 @@ const ClubEvents: React.FC = () => {
                           setSelectedCalDate(day);
                           if (hasEvents) {
                             if (dayEvents.length === 1) {
-                              setSelectedEventId(dayEvents[0].eventId);
-                              setActionError('');
-                              setReminderStatus(null);
+                              openEvent(dayEvents[0].eventId);
                             } else {
                               setPickerEvents(dayEvents);
                               setPickerDateLabel(day.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }));
@@ -1105,11 +1105,7 @@ const ClubEvents: React.FC = () => {
                         {getEventsForDate(selectedCalDate).map(evt => (
                           <button
                             key={evt.eventId}
-                            onClick={() => {
-                              setSelectedEventId(evt.eventId);
-                              setActionError('');
-                              setReminderStatus(null);
-                            }}
+                            onClick={() => openEvent(evt.eventId)}
                             className="block w-full text-left text-xs font-bold text-indigo-650 hover:text-indigo-850 hover:underline truncate"
                           >
                             ⏰ {formatEventTime(evt.dateTime)} - {evt.title}
@@ -2011,10 +2007,8 @@ const ClubEvents: React.FC = () => {
                     <button
                       key={evt.eventId}
                       onClick={() => {
-                        setSelectedEventId(evt.eventId);
                         setPickerEvents([]);
-                        setActionError('');
-                        setReminderStatus(null);
+                        openEvent(evt.eventId);
                       }}
                       className="w-full text-left p-4 rounded-xl border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/30 transition-all duration-150 group flex flex-col gap-1"
                     >

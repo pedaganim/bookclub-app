@@ -160,9 +160,10 @@ const Home: React.FC = () => {
         try {
           const rawEvents = await apiService.listEvents(targetClub.clubId);
           const list: ClubEvent[] = Array.isArray(rawEvents) ? rawEvents : [];
-          const now = Date.now();
+          const startOfToday = new Date();
+          startOfToday.setHours(0, 0, 0, 0);
           const upcoming = list
-            .filter(e => new Date(e.dateTime).getTime() >= now)
+            .filter(e => new Date(e.dateTime).getTime() >= startOfToday.getTime())
             .sort((a, b) => new Date(a.dateTime).getTime() - new Date(b.dateTime).getTime());
           const chosen = upcoming.length > 0
             ? upcoming
@@ -196,8 +197,21 @@ const Home: React.FC = () => {
     loadData();
   }, [loadData]);
 
+  const isToday = (iso: string) => {
+    try {
+      const d = new Date(iso);
+      const now = new Date();
+      return d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate();
+    } catch {
+      return false;
+    }
+  };
+
   const formatDate = (isoOrYmd: string) => {
     try {
+      if (isToday(isoOrYmd)) return 'Today';
       const d = new Date(isoOrYmd.includes('T') ? isoOrYmd : `${isoOrYmd}T12:00:00`);
       return d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
     } catch {

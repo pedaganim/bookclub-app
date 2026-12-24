@@ -149,4 +149,40 @@ describe('Home Page', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/neighbourhoods/willow-park/activities/evt-1');
     });
   });
+
+  it('includes same-day events even if their start time was earlier today', async () => {
+    const earlierToday = new Date();
+    earlierToday.setHours(0, 5, 0, 0);
+    (apiService.listEvents as jest.Mock).mockResolvedValue([
+      {
+        eventId: 'evt-today',
+        clubId: 'club-1',
+        title: 'Morning Playgroup',
+        description: 'Earlier today',
+        location: 'Local Hall',
+        dateTime: earlierToday.toISOString(),
+        ageGroups: ['toddlers'],
+        rsvps: {},
+      },
+      {
+        eventId: 'evt-future',
+        clubId: 'club-1',
+        title: 'Future Walk',
+        description: 'Next week',
+        location: 'Park',
+        dateTime: futureIso1,
+        ageGroups: ['all-ages'],
+        rsvps: {},
+      },
+    ]);
+
+    render(
+      <TestWrapper>
+        <Home />
+      </TestWrapper>
+    );
+
+    expect((await screen.findAllByText('Morning Playgroup')).length).toBeGreaterThanOrEqual(1);
+    expect((await screen.findAllByText('Future Walk')).length).toBeGreaterThanOrEqual(1);
+  });
 });
