@@ -71,6 +71,11 @@ if (buildResult.status !== 0) {
 
 // 5. Generate static HTML stubs for public SEO routes so S3/CloudFront serves HTTP 200
 const { generateRouteHtmlFiles } = require('./generate-route-html');
-generateRouteHtmlFiles(path.join(frontendDir, 'build'));
-
-console.log(`✅ React build completed successfully for target: ${target.toUpperCase()}`);
+generateRouteHtmlFiles(path.join(frontendDir, 'build'))
+  .then(() => {
+    console.log(`✅ React build completed successfully for target: ${target.toUpperCase()}`);
+  })
+  .catch((err) => {
+    console.error('❌ Failed to generate SEO route HTML files:', err);
+    process.exit(1);
+  });
