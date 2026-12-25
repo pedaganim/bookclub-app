@@ -16,10 +16,14 @@ Disallow: /clubs/*/settings
 Disallow: /clubs/*/invite
 Disallow: /my-library/
 Disallow: /my-books/
+Disallow: /my-lost-and-found
 Disallow: /profile/
 Disallow: /settings/
+Disallow: /users/
 Disallow: /auth/
+Disallow: /login
 Disallow: /register
+Disallow: /books/new
 Disallow: /books/*/edit
 
 # Sitemaps

@@ -741,11 +741,44 @@ const ClubEvents: React.FC = () => {
   const canParticipate = isAuthenticated && !isGuest;
   const noClubs = !slug && isAuthenticated && !clubsLoading && userClubs.length === 0;
 
+  const eventJsonLd = selectedEvent ? {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: selectedEvent.title,
+    startDate: selectedEvent.dateTime,
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    description: selectedEvent.description || `Join ${selectedEvent.title} in ${club?.name || 'your neighbourhood'} on TownWink.`,
+    location: selectedEvent.location ? {
+      '@type': 'Place',
+      name: selectedEvent.location,
+      address: selectedEvent.location,
+    } : undefined,
+    organizer: selectedEvent.creatorName ? {
+      '@type': 'Organization',
+      name: selectedEvent.creatorName,
+    } : undefined,
+    url: `${window.location.origin}/neighbourhoods/${club?.slug || slug}/activities/${selectedEvent.eventId}`,
+  } : undefined;
+
+  const activeSlug = club?.slug || slug;
+  const canonicalPath = activeSlug
+    ? (selectedEvent
+      ? `${window.location.origin}/neighbourhoods/${activeSlug}/activities/${selectedEvent.eventId}`
+      : `${window.location.origin}/neighbourhoods/${activeSlug}/activities`)
+    : undefined;
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-indigo-500 selection:text-white">
       <SEO
-        title={club ? `${club.name} Activities — Community` : "Neighbourhood Activities — Community"}
-        description={club ? `View and participate in upcoming activities, volunteer tasks, and discussions for ${club.name}.` : "View and participate in neighbourhood activities, volunteer tasks, and discussions."}
+        title={selectedEvent
+          ? `${selectedEvent.title} — ${club ? `${club.name} Activities` : 'TownWink'}`
+          : (club ? `${club.name} Activities` : 'Neighbourhood Activities')}
+        description={selectedEvent
+          ? (selectedEvent.description || `Join ${selectedEvent.title} in ${club?.name || 'your neighbourhood'}.`).slice(0, 300)
+          : (club ? `View and participate in upcoming activities, volunteer tasks, and discussions for ${club.name}.` : 'View and participate in neighbourhood activities, volunteer tasks, and discussions.')}
+        canonicalUrl={canonicalPath}
+        jsonLd={eventJsonLd}
       />
 
       {/* Page Header */}
