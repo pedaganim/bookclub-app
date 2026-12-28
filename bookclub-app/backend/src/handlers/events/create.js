@@ -14,6 +14,9 @@ const CreateEventSchema = z.object({
   volunteerTasks: z.array(z.string().min(1)).optional(),
   location: z.string().max(200, 'Location must be 200 characters or less').optional(),
   ageGroups: z.array(z.enum(AGE_GROUPS)).optional(),
+  organizerName: z.string().max(150, 'Organiser name must be 150 characters or less').optional(),
+  externalUrl: z.string().url('Invalid external URL').max(500).optional().or(z.literal('')),
+  isExternal: z.boolean().optional(),
   recurrencePattern: z.enum(RECURRENCE_PATTERNS).optional().default('none'),
   recurrenceEndDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'End date must be in YYYY-MM-DD format').optional(),
 });
@@ -79,6 +82,9 @@ const handler = async (event) => {
     volunteerTasks: data.volunteerTasks,
     location: data.location,
     ageGroups: data.ageGroups,
+    organizerName: data.organizerName,
+    externalUrl: data.externalUrl,
+    isExternal: data.isExternal,
     recurrencePattern: data.recurrencePattern,
     recurrenceEndDate: data.recurrenceEndDate,
   }, userId, userName);

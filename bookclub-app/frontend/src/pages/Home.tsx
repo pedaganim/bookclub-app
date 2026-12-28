@@ -9,6 +9,7 @@ import LinkifiedText from '../components/LinkifiedText';
 import SEO from '../components/SEO';
 import { FEATURED_ACTIVITIES_PATH, FEATURED_NEIGHBOURHOOD_SLUG } from '../config/neighbourhoods';
 import { ageGroupLabel } from '../utils/ageGroups';
+import { getEventMeta } from '../utils/eventMeta';
 import {
   ArrowRightIcon,
   CalendarDaysIcon,
@@ -487,7 +488,11 @@ const Home: React.FC = () => {
 
                       <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                         <span className="text-xs font-semibold text-gray-500 truncate max-w-[55%]">
-                          {act.creatorName ? `By ${act.creatorName}` : displayClubName}
+                          {(() => {
+                            const meta = getEventMeta(act);
+                            if (meta.isExternal && meta.organizerName) return `Run by ${meta.organizerName}`;
+                            return meta.organizerName ? `By ${meta.organizerName}` : displayClubName;
+                          })()}
                         </span>
                         <button
                           type="button"
@@ -637,15 +642,21 @@ const Home: React.FC = () => {
                     <span>{selectedActivity.location}</span>
                   </div>
                 )}
-                {selectedActivity.creatorName && (
-                  <div className="flex items-center gap-2 text-gray-600">
-                    <UsersIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                    <span>Organised by {selectedActivity.creatorName}</span>
-                  </div>
-                )}
+                {(() => {
+                  const meta = getEventMeta(selectedActivity);
+                  if (!meta.organizerName) return null;
+                  return (
+                    <div className="flex items-center gap-2 text-gray-600">
+                      <UsersIcon className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                      <span>
+                        {meta.isExternal ? `Run by ${meta.organizerName}` : `Organised by ${meta.organizerName}`}
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
-              <div className="mt-6 flex items-center justify-end gap-3">
+              <div className="mt-6 flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setSelectedActivity(null)}
@@ -653,13 +664,32 @@ const Home: React.FC = () => {
                 >
                   Close
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openActivityOnPage(selectedActivity)}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-sm"
-                >
-                  View activity details →
-                </button>
+                {(() => {
+                  const meta = getEventMeta(selectedActivity);
+                  return (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openActivityOnPage(selectedActivity)}
+                        className={meta.isExternal && meta.bookingUrl
+                          ? 'px-4 py-2.5 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-xs transition-colors'
+                          : 'px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-sm'}
+                      >
+                        View activity details →
+                      </button>
+                      {meta.isExternal && meta.bookingUrl && (
+                        <a
+                          href={meta.bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-sm"
+                        >
+                          {meta.bookingButtonLabel} ↗
+                        </a>
+                      )}
+                    </>
+                  );
+                })()}
               </div>
             </div>
           </div>

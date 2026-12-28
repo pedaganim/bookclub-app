@@ -292,6 +292,9 @@ async function main() {
       dateTime: e.dateTime,
       location: e.location,
       ageGroups: AGES[e.title] || [],
+      organizerName: e.host,
+      externalUrl: e.url,
+      isExternal: true,
       recurrencePattern: e.recurrencePattern,
       recurrenceEndDate: e.recurrenceEndDate,
     };

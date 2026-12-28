@@ -5,6 +5,7 @@ import { apiService } from '../services/api';
 import { AgeGroup, BookClub, ClubEvent, RecurrencePattern } from '../types';
 import LinkifiedText from '../components/LinkifiedText';
 import { AGE_FILTERS, AGE_GROUPS, ageGroupLabel, matchesAgeFilter } from '../utils/ageGroups';
+import { getEventMeta } from '../utils/eventMeta';
 import SEO from '../components/SEO';
 import {
   CalendarIcon,
@@ -741,6 +742,7 @@ const ClubEvents: React.FC = () => {
   const canParticipate = isAuthenticated && !isGuest;
   const noClubs = !slug && isAuthenticated && !clubsLoading && userClubs.length === 0;
 
+  const selectedEventMeta = getEventMeta(selectedEvent);
   const eventJsonLd = selectedEvent ? {
     '@context': 'https://schema.org',
     '@type': 'Event',
@@ -754,9 +756,15 @@ const ClubEvents: React.FC = () => {
       name: selectedEvent.location,
       address: selectedEvent.location,
     } : undefined,
-    organizer: selectedEvent.creatorName ? {
-      '@type': 'Organization',
-      name: selectedEvent.creatorName,
+    organizer: selectedEventMeta.organizerName ? {
+      '@type': selectedEventMeta.isExternal ? 'Organization' : 'Person',
+      name: selectedEventMeta.organizerName,
+    } : undefined,
+    isAccessibleForFree: selectedEventMeta.isFree ? true : undefined,
+    offers: selectedEventMeta.bookingUrl ? {
+      '@type': 'Offer',
+      url: selectedEventMeta.bookingUrl,
+      ...(selectedEventMeta.isFree ? { price: '0', priceCurrency: 'AUD' } : {}),
     } : undefined,
     url: `${window.location.origin}/neighbourhoods/${club?.slug || slug}/activities/${selectedEvent.eventId}`,
   } : undefined;
@@ -1237,10 +1245,12 @@ const ClubEvents: React.FC = () => {
                             {selectedEvent.location}
                           </span>
                         )}
-                        {selectedEvent.creatorName && (
+                        {selectedEventMeta.organizerName && (
                           <span className="flex items-center gap-1">
                             <UserIcon className="h-4 w-4 text-indigo-500" />
-                            Organized by {selectedEvent.creatorName}
+                            {selectedEventMeta.isExternal
+                              ? `Run by ${selectedEventMeta.organizerName}`
+                              : `Organized by ${selectedEventMeta.organizerName}`}
                           </span>
                         )}
                       </div>
@@ -1313,55 +1323,127 @@ const ClubEvents: React.FC = () => {
                     </div>
                   )}
 
-                  {/* RSVP Tally Card */}
-                  <div className="p-5 rounded-lg bg-gray-50 border border-gray-100 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="text-sm font-bold text-gray-700">
-                        Are you going to attend?
-                      </h4>
-                      <div className="flex gap-3 text-xs font-bold uppercase tracking-wider text-gray-400">
-                        <span>
-                          Going: <strong className="text-indigo-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length}</strong>
-                        </span>
-                        <span>
-                          Interested: <strong className="text-purple-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length}</strong>
-                        </span>
+                  {/* Primary Action Card: Official Booking for External Events, RSVP for TownWink Events */}
+                  {selectedEventMeta.isExternal ? (
+                    <div className="p-5 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-4">
+                      <div className="space-y-1">
+                        <h4 className="text-sm font-bold text-emerald-950">
+                          {selectedEventMeta.bookingUrl ? 'Official Booking & Details' : 'External Community Event'}
+                        </h4>
+                        <p className="text-xs text-emerald-900/80 leading-relaxed">
+                          Run by <strong>{selectedEventMeta.organizerName || 'an external organiser'}</strong>, not TownWink.
+                          {selectedEventMeta.bookingUrl
+                            ? ' Bookings and spots are managed on the organiser’s website.'
+                            : ' Please check the organiser’s details before you go.'}
+                        </p>
                       </div>
+
+                      {selectedEventMeta.bookingUrl && (
+                        <div>
+                          <a
+                            href={selectedEventMeta.bookingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-sm transition-colors"
+                          >
+                            {selectedEventMeta.bookingButtonLabel} ↗
+                          </a>
+                        </div>
+                      )}
+
+                      {canParticipate && (
+                        <div className="pt-3 border-t border-emerald-200/80 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-xs font-semibold text-gray-600">
+                              Let neighbours know you're going <span className="font-normal text-gray-500">(optional — does not book a spot)</span>
+                            </p>
+                            <div className="flex gap-3 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+                              <span>
+                                Going: <strong className="text-indigo-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length}</strong>
+                              </span>
+                              <span>
+                                Interested: <strong className="text-purple-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length}</strong>
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {(['going', 'interested', 'not_going'] as const).map((status) => {
+                              const isUserStatus = selectedEvent.rsvps?.[user?.userId || '']?.status === status;
+                              let btnStyle = "border-gray-200 bg-white hover:bg-gray-50 text-gray-600";
+                              if (isUserStatus) {
+                                if (status === 'going') btnStyle = "bg-indigo-600 border-transparent text-white shadow-sm";
+                                if (status === 'interested') btnStyle = "bg-purple-600 border-transparent text-white shadow-sm";
+                                if (status === 'not_going') btnStyle = "bg-gray-250 border-transparent text-gray-700";
+                              }
+                              const labels = {
+                                going: "I'm Going",
+                                interested: 'Interested',
+                                not_going: 'Not Going'
+                              };
+                              return (
+                                <button
+                                  key={status}
+                                  onClick={() => handleRsvp(status)}
+                                  className={`py-1.5 px-3 rounded text-xs font-semibold border transition-all duration-150 active:scale-95 ${btnStyle}`}
+                                >
+                                  {labels[status]}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    
-                    {/* Action buttons */}
-                    {canParticipate ? (
-                      <div className="grid grid-cols-3 gap-3">
-                        {(['going', 'interested', 'not_going'] as const).map((status) => {
-                          const isUserStatus = selectedEvent.rsvps?.[user?.userId || '']?.status === status;
-                          let btnStyle = "border-gray-200 bg-white hover:bg-gray-50 text-gray-600";
-                          if (isUserStatus) {
-                            if (status === 'going') btnStyle = "bg-indigo-600 border-transparent text-white shadow-sm";
-                            if (status === 'interested') btnStyle = "bg-purple-600 border-transparent text-white shadow-sm";
-                            if (status === 'not_going') btnStyle = "bg-gray-250 border-transparent text-gray-700";
-                          }
-                          const labels = {
-                            going: 'Going',
-                            interested: 'Interested',
-                            not_going: 'Not Going'
-                          };
-                          return (
-                            <button
-                              key={status}
-                              onClick={() => handleRsvp(status)}
-                              className={`py-2 px-3 rounded text-xs font-bold uppercase tracking-wider border transition-all duration-150 active:scale-95 ${btnStyle}`}
-                            >
-                              {labels[status]}
-                            </button>
-                          );
-                        })}
+                  ) : (
+                    <div className="p-5 rounded-lg bg-gray-50 border border-gray-100 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-gray-700">
+                          Are you going to attend?
+                        </h4>
+                        <div className="flex gap-3 text-xs font-bold uppercase tracking-wider text-gray-400">
+                          <span>
+                            Going: <strong className="text-indigo-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'going').length}</strong>
+                          </span>
+                          <span>
+                            Interested: <strong className="text-purple-600">{Object.values(selectedEvent.rsvps || {}).filter(r => r?.status === 'interested').length}</strong>
+                          </span>
+                        </div>
                       </div>
-                    ) : (
-                      <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
-                        {isAuthenticated ? 'Join this neighbourhood to RSVP.' : 'Please sign in to RSVP for this event.'}
-                      </p>
-                    )}
-                  </div>
+                      
+                      {/* Action buttons */}
+                      {canParticipate ? (
+                        <div className="grid grid-cols-3 gap-3">
+                          {(['going', 'interested', 'not_going'] as const).map((status) => {
+                            const isUserStatus = selectedEvent.rsvps?.[user?.userId || '']?.status === status;
+                            let btnStyle = "border-gray-200 bg-white hover:bg-gray-50 text-gray-600";
+                            if (isUserStatus) {
+                              if (status === 'going') btnStyle = "bg-indigo-600 border-transparent text-white shadow-sm";
+                              if (status === 'interested') btnStyle = "bg-purple-600 border-transparent text-white shadow-sm";
+                              if (status === 'not_going') btnStyle = "bg-gray-250 border-transparent text-gray-700";
+                            }
+                            const labels = {
+                              going: 'Going',
+                              interested: 'Interested',
+                              not_going: 'Not Going'
+                            };
+                            return (
+                              <button
+                                key={status}
+                                onClick={() => handleRsvp(status)}
+                                className={`py-2 px-3 rounded text-xs font-bold uppercase tracking-wider border transition-all duration-150 active:scale-95 ${btnStyle}`}
+                              >
+                                {labels[status]}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <p className="text-xs text-gray-400 font-semibold uppercase tracking-wider">
+                          {isAuthenticated ? 'Join this neighbourhood to RSVP.' : 'Please sign in to RSVP for this event.'}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {/* Volunteer Board */}
                   {selectedEvent.volunteerTasks && selectedEvent.volunteerTasks.length > 0 && (

@@ -31,6 +31,11 @@ class Event {
       // An explicit '' means "don't show an organiser" (used for listings of
       // events run by other organisations); undefined still falls back.
       creatorName: userName ?? 'Anonymous',
+      // Actual running organisation & official booking URL for external listings,
+      // kept separate from the TownWink user who imported/posted the event.
+      organizerName: data.organizerName ? String(data.organizerName).trim() : '',
+      externalUrl: data.externalUrl ? String(data.externalUrl).trim() : '',
+      isExternal: Boolean(data.isExternal || data.externalUrl || data.organizerName),
       organizers: {
         [userId]: {
           name: userName ?? 'Anonymous',
@@ -311,6 +316,9 @@ class Event {
     if (updates.dateTime !== undefined) allowed.dateTime = updates.dateTime;
     if (updates.location !== undefined) allowed.location = updates.location;
     if (updates.ageGroups !== undefined) allowed.ageGroups = cleanAgeGroups(updates.ageGroups);
+    if (updates.organizerName !== undefined) allowed.organizerName = String(updates.organizerName || '').trim();
+    if (updates.externalUrl !== undefined) allowed.externalUrl = String(updates.externalUrl || '').trim();
+    if (updates.isExternal !== undefined) allowed.isExternal = Boolean(updates.isExternal);
     if (Array.isArray(updates.volunteerTasks)) allowed.volunteerTasks = updates.volunteerTasks;
     if (updates.volunteers !== undefined) allowed.volunteers = updates.volunteers;
     if (updates.rsvps !== undefined) allowed.rsvps = updates.rsvps;
