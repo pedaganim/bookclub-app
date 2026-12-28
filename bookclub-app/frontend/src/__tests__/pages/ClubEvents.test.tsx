@@ -195,6 +195,48 @@ describe('ClubEvents Page Component', () => {
     expect(screen.queryByRole('button', { name: 'Going' })).not.toBeInTheDocument();
   });
 
+  it('shows actual external organiser, official booking CTA, and accurate Event JSON-LD for external events', async () => {
+    mockUseAuth.mockReturnValue({ isAuthenticated: false, user: null, loading: false });
+    mockParams = { slug: 'wyndham' };
+    (apiService.resolveClubSlug as jest.Mock).mockResolvedValue({ clubId: 'club-w', name: 'Wyndham', slug: 'wyndham', isPrivate: false });
+    (apiService.listEvents as jest.Mock).mockResolvedValue([
+      {
+        ...dummyEvent,
+        eventId: 'evt-lego',
+        clubId: 'club-w',
+        title: 'LEGO Mixels – School Holiday Session',
+        creatorName: 'Madhukar',
+        description:
+          'FREE. Build a LEGO Mixels character.\n\nRun by Wyndham City Libraries, not TownWink. Please check the organiser\'s page for the latest details and bookings before you go: https://www.eventbrite.com.au/e/lego-mixels-123',
+        rsvps: {},
+        volunteers: {},
+        discussions: [],
+      },
+    ]);
+
+    render(
+      <TestWrapper>
+        <ClubEvents />
+      </TestWrapper>
+    );
+
+    fireEvent.click(await screen.findByText('LEGO Mixels – School Holiday Session'));
+
+    expect(await screen.findByText('Run by Wyndham City Libraries')).toBeInTheDocument();
+    expect(screen.queryByText(/Organized by Madhukar/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/please sign in to rsvp/i)).not.toBeInTheDocument();
+
+    const bookingLink = screen.getByRole('link', { name: /book on eventbrite/i });
+    expect(bookingLink).toHaveAttribute('href', 'https://www.eventbrite.com.au/e/lego-mixels-123');
+
+    const ldScript = document.getElementById('seo-json-ld');
+    expect(ldScript).not.toBeNull();
+    const ld = JSON.parse(ldScript!.textContent || '{}');
+    expect(ld['@type']).toBe('Event');
+    expect(ld.organizer).toEqual({ '@type': 'Organization', name: 'Wyndham City Libraries' });
+    expect(ld.offers?.url).toBe('https://www.eventbrite.com.au/e/lego-mixels-123');
+  });
+
   it('filters activities by age group, treating "All ages" as matching every filter', async () => {
     (apiService.listEvents as jest.Mock).mockResolvedValue([
       { ...dummyEvent, eventId: 'e-kids', title: 'Lego Session', ageGroups: ['kids'] },

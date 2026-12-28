@@ -139,6 +139,30 @@ describe('events.list handler', () => {
     expect(BookClub.isClubMember).not.toHaveBeenCalled();
   });
 
+  it('populates organizerName/externalUrl and hides importing creatorName for external public events', async () => {
+    BookClub.getById.mockResolvedValue({ clubId: 'club-1', createdBy: 'user-1', isPrivate: false });
+    Event.listByClub.mockResolvedValue([
+      {
+        eventId: 'e-lego',
+        title: 'LEGO Mixels – School Holiday Session',
+        creatorName: 'Madhukar',
+        description: 'FREE. Build LEGO.\n\nRun by Wyndham City Libraries, not TownWink. Details: https://www.eventbrite.com.au/e/lego-123',
+        organizers: { 'user-1': { name: 'Madhukar', nominatedAt: 'x' } },
+        rsvps: {},
+        volunteers: {},
+        discussions: [],
+      },
+    ]);
+
+    const res = await handler({ pathParameters: { clubId: 'club-1' }, userId: null });
+    expect(res.statusCode).toBe(200);
+    const [evt] = JSON.parse(res.body).data;
+    expect(evt.isExternal).toBe(true);
+    expect(evt.organizerName).toBe('Wyndham City Libraries');
+    expect(evt.externalUrl).toBe('https://www.eventbrite.com.au/e/lego-123');
+    expect(evt.creatorName).toBe('');
+  });
+
   it('returns 401 for a logged-out visitor on a private club', async () => {
     BookClub.getById.mockResolvedValue({ clubId: 'club-1', createdBy: 'user-1', isPrivate: true });
 

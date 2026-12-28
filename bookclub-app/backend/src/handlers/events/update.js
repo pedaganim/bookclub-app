@@ -12,6 +12,9 @@ const UpdateEventSchema = z.object({
   volunteerTasks: z.array(z.string().min(1)).optional(),
   location: z.string().max(200, 'Location must be 200 characters or less').optional(),
   ageGroups: z.array(z.enum(AGE_GROUPS)).optional(),
+  organizerName: z.string().max(150, 'Organiser name must be 150 characters or less').optional(),
+  externalUrl: z.string().url('Invalid external URL').max(500).optional().or(z.literal('')),
+  isExternal: z.boolean().optional(),
   organizers: z.record(z.object({
     name: z.string(),
     nominatedAt: z.string(),

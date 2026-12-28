@@ -249,6 +249,12 @@ export interface ClubEvent {
   dateTime: string;
   createdBy: string;
   creatorName: string;
+  /** Actual running organisation (separate from the importing user). */
+  organizerName?: string;
+  /** Official external booking or details URL. */
+  externalUrl?: string;
+  /** True when the activity is run by an external organisation rather than a TownWink member. */
+  isExternal?: boolean;
   volunteerTasks: string[];
   volunteers: Record<string, { name: string; task: string; signedUpAt: string }>;
   organizers?: Record<string, { name: string; nominatedAt: string }>;

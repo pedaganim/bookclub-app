@@ -195,7 +195,16 @@ async function fetchPublicActivityRoutes() {
       // Only allow URL-safe event IDs
       if (!/^[a-zA-Z0-9_-]+$/.test(String(evt.eventId))) continue;
       const route = `neighbourhoods/${slug}/activities/${evt.eventId}`;
-      const desc = (evt.description || `Join ${evt.title} in ${clubName} on ${BRAND_NAME}.`)
+      const rawDesc = String(evt.description || '');
+      const runByMatch = rawDesc.match(/Run by\s+([^.\n]+?),\s*not\s+TownWink/i);
+      const urlMatch = rawDesc.match(/https?:\/\/[^\s)>"']+/i);
+      const externalOrganizer = String(evt.organizerName || (runByMatch ? runByMatch[1] : '') || '').trim();
+      const externalUrl = String(evt.externalUrl || (runByMatch && urlMatch ? urlMatch[0].replace(/[.,;:]+$/, '') : '') || '').trim();
+      const isExternal = Boolean(evt.isExternal || externalOrganizer || externalUrl);
+      const organizerName = isExternal ? externalOrganizer : String(evt.creatorName || '').trim();
+      const isFree = /^\s*FREE\b/i.test(rawDesc) || /\bfree\b/i.test(rawDesc);
+
+      const desc = (rawDesc || `Join ${evt.title} in ${clubName} on ${BRAND_NAME}.`)
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, 260);
@@ -209,6 +218,9 @@ async function fetchPublicActivityRoutes() {
         description: desc,
         url: `${SITE_ORIGIN}/${route}`,
       };
+      if (isFree) {
+        jsonLd.isAccessibleForFree = true;
+      }
       if (evt.location) {
         jsonLd.location = {
           '@type': 'Place',
@@ -216,10 +228,17 @@ async function fetchPublicActivityRoutes() {
           address: evt.location,
         };
       }
-      if (evt.creatorName) {
+      if (organizerName) {
         jsonLd.organizer = {
-          '@type': 'Organization',
-          name: evt.creatorName,
+          '@type': isExternal ? 'Organization' : 'Person',
+          name: organizerName,
+        };
+      }
+      if (externalUrl) {
+        jsonLd.offers = {
+          '@type': 'Offer',
+          url: externalUrl,
+          ...(isFree ? { price: '0', priceCurrency: 'AUD' } : {}),
         };
       }
       routes.push({
